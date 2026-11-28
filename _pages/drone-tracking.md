@@ -8,9 +8,9 @@ mathjax: true
 excerpt: "Tracking the full 6-DoF pose of one quadrotor from a camera on another, in the wild, with a drone model rebuilt from past flights and a render-and-compare tracker that runs in real time on a laptop CPU."
 ---
 
-*Research project, ongoing (2026); not submitted. Flights and the YOLOv5-6D weights come from the Multi-Robot Systems group, CTU in Prague [\[1\]](#ref-1).*
+*Research project, ongoing (2026); not submitted. Flights and the YOLOv5-6D weights come from the Multi-Robot Systems group, CTU in Prague.*
 
-**Abstract.** A follower drone must know where a leader drone is *and how it is oriented*: the leader's attitude reveals its thrust direction, hence its acceleration, long before its position changes. We track the leader's full pose (rotation and translation in the follower camera) from monocular video recorded outdoors, with no CAD model of the leader, no ground-truth 2D box and no GPU. A splat model of the airframe is rebuilt from a few hundred views of earlier flights; at run time a look-at crop placed by the previous pose is segmented by a 98k-parameter U-Net distilled from SAM 3.1 [\[2\]](#ref-2), and a silhouette Levenberg-Marquardt refinement with an analytic Jacobian aligns the model to the mask. A keypoint detector, YOLOv5-6D [\[3\]](#ref-3), re-seeds the tracker when it is lost. On five validation flights the tracker reaches **4.1° median rotation error, 84% of frames within 15°, at 20 fps on a laptop CPU**, against 8.4° for the detector alone, and keeps up in real time on the follower's onboard computer with 15 to 18 ms latency.
+**Abstract.** A follower drone must know where a leader drone is *and how it is oriented*: the leader's attitude reveals its thrust direction, hence its acceleration, long before its position changes. We track the leader's full pose (rotation and translation in the follower camera) from monocular video recorded outdoors, with no CAD model of the leader, no ground-truth 2D box and no GPU. A splat model of the airframe is rebuilt from a few hundred views of earlier flights; at run time a look-at crop placed by the previous pose is segmented by a 98k-parameter U-Net distilled from SAM 3.1, and a silhouette Levenberg-Marquardt refinement with an analytic Jacobian aligns the model to the mask. A keypoint detector, YOLOv5-6D, re-seeds the tracker when it is lost. On five validation flights the tracker reaches **4.1° median rotation error, 84% of frames within 15°, at 20 fps on a laptop CPU**, against 8.4° for the detector alone, and keeps up in real time on the follower's onboard computer with 15 to 18 ms latency.
 
 <figure>
   <img src="/assets/images/projects/drone_context.jpg" alt="A follower camera frame with the leader drone at the right edge">
@@ -88,13 +88,13 @@ When the hard IoU falls below 0.5, on the first frame, and every 30th frame, YOL
 
 ### 2.6 Optional: a leader motion filter
 
-A quadrotor's attitude is constrained by its motion: by differential flatness [\[4\]](#ref-4) its thrust axis is the direction of the specific force,
+A quadrotor's attitude is constrained by its motion: by differential flatness its thrust axis is the direction of the specific force,
 
 $$
 \mathbf{z}_b = \frac{\mathbf{a} + g\,\mathbf{e}_3}{\lVert \mathbf{a} + g\,\mathbf{e}_3 \rVert}, \qquad R = R(\mathbf{z}_b, \psi),
 $$
 
-and yaw $$\psi$$ completes it. We filter the state $$(\mathbf{p}, \mathbf{v}, \mathbf{a}, \psi, \dot\psi)$$ with Singer manoeuvre models [\[5\]](#ref-5) for acceleration and yaw rate, so a coasting prediction decays to level flight. Each tracker pose is a measurement of bearing, tilt, yaw and range. Instead of thresholds, a recursive Bayes posterior $$\pi$$ over three modes (visible, occluded, pose wrong) weighs every update: mask coverage $$c$$ (mask area over the visible predicted silhouette's) separates occluded from the rest through two Beta likelihoods, and the Mahalanobis distance of the pose residual separates a right pose from a wrong one. The bearing, measured from the mask, is trusted with weight $$\pi_V + \pi_W$$, the attitude only with $$\pi_V$$. Nothing is learned; the filter costs 2.2 ms a frame.
+and yaw $$\psi$$ completes it. We filter the state $$(\mathbf{p}, \mathbf{v}, \mathbf{a}, \psi, \dot\psi)$$ with Singer manoeuvre models for acceleration and yaw rate, so a coasting prediction decays to level flight. Each tracker pose is a measurement of bearing, tilt, yaw and range. Instead of thresholds, a recursive Bayes posterior $$\pi$$ over three modes (visible, occluded, pose wrong) weighs every update: mask coverage $$c$$ (mask area over the visible predicted silhouette's) separates occluded from the rest through two Beta likelihoods, and the Mahalanobis distance of the pose residual separates a right pose from a wrong one. The bearing, measured from the mask, is trusted with weight $$\pi_V + \pi_W$$, the attitude only with $$\pi_V$$. Nothing is learned; the filter costs 2.2 ms a frame.
 
 ## 3. Experiments
 
@@ -102,7 +102,7 @@ All numbers: mean over the five validation flights of the per-flight median and 
 
 | Method | Hardware | Median° | Mean° | ≤15° | Time per frame |
 |---|---|---|---|---|---|
-| YOLOv5-6D + PnP alone [\[3\]](#ref-3) | GPU | 8.4 | 10.9 | 85% | 10 ms |
+| YOLOv5-6D + PnP alone | GPU | 8.4 | 10.9 | 85% | 10 ms |
 | Ours, GPU: YOLO boxes, SAM 3.1 video masks, colour loss | A100 | 4.1 | **7.7** | **88%** | 47 ms tracker, about 6 fps with masks |
 | **Ours, CPU, end to end** | laptop i7-1355U | **4.1** | 8.2 | 84% | **50 ms in total (20 fps)** |
 | Ours, CPU, live replay in real time | laptop i7-1355U | 6.5 | 17.6 | 75% | 40 to 60 ms latency |
@@ -118,13 +118,3 @@ The CPU budget of the end-to-end tracker is 8 ms for the crop, 4 ms for the mask
 **Live.** Replayed in real time into a one-frame camera slot (a frame that arrives while the tracker is busy replaces the waiting one), the laptop processes 72 to 87% of the frames with p95 latency under 100 ms. Accuracy *as shown*, the newest pose at every camera frame, drops from 4.1 to 6.5°: dropped frames and seeds that are about 10 frames old make each loss longer. Running YOLOv5-6D synchronously processed only 25% of one flight's frames; it now runs asynchronously, on its own cores. On the follower's onboard computer (CPU only) every frame is processed. There the tracker once locked onto a wrong pose 44° off that fits the mask better than the right one; a seed veto (two consecutive YOLO seeds more than 30° from the track replace it) took that flight from 38.3 to 10.1° and the validation mean from 10.1 to 4.5°, with offline results unchanged.
 
 **Occlusion.** The validation flights contain no real occluder, so we hide the leader for 0.25 to 2 s every 10 s by greying all or the left half of the view. On the GT-box variant of the tracker the motion filter cuts the time spent over 30° from 54 to 9 s without an occluder, from 56 to 12 s when fully hidden, and from 82 to 48 s when half hidden. The occlusion posterior $$\pi(O) > 0.5$$ detects 84% of fully hidden frames at 2.3% false alarms in the open, but only 39% of half-hidden ones. It removes failures and costs about a degree of median on flights where the tracker was already fine, so it stays optional.
-
----
-
-**References**
-
-<a id="ref-1"></a>[1] T. Baca, M. Petrlik, M. Vrba, et al. *The MRS UAV System: Pushing the Frontiers of Reproducible Research, Real-world Deployment, and Education with Autonomous Unmanned Aerial Vehicles.* Journal of Intelligent & Robotic Systems, 2021.<br>
-<a id="ref-2"></a>[2] N. Carion, L. Gustafson, Y.-T. Hu, et al. *SAM 3: Segment Anything with Concepts.* arXiv, 2025.<br>
-<a id="ref-3"></a>[3] YOLOv5-6D-Pose: 9-keypoint 6D pose with PnP on a YOLOv5 backbone. [github.com/cviviers/YOLOv5-6D-Pose](https://github.com/cviviers/YOLOv5-6D-Pose).<br>
-<a id="ref-4"></a>[4] D. Mellinger, V. Kumar. *Minimum Snap Trajectory Generation and Control for Quadrotors.* ICRA, 2011.<br>
-<a id="ref-5"></a>[5] R. A. Singer. *Estimating Optimal Tracking Filter Performance for Manned Maneuvering Targets.* IEEE Transactions on Aerospace and Electronic Systems, 1970.
