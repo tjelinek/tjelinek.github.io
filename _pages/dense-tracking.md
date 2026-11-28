@@ -25,7 +25,7 @@ bibtex: |
   }
 permalink: /dense-tracking/
 layout: project
-author_profile: true
+author_profile: false
 mathjax: true
 excerpt: "Fusing a wide-baseline dense matcher into MFT turns a strictly causal long-term point tracker into a competitor of non-causal sparse trackers."
 ---

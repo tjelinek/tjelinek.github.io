@@ -18,7 +18,7 @@ links:
     icon: "fab fa-github"
 permalink: /reconstruction/
 layout: project
-author_profile: true
+author_profile: false
 mathjax: true
 excerpt: "Model-free reconstruction of a rigid object from a single hand-held video, robust to a moving object and to a masked input."
 ---

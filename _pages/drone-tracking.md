@@ -2,13 +2,12 @@
 title: "Drone-to-Drone Tracking"
 subtitle: "Real-time 6-DoF pose of a quadrotor from another drone's camera, without a CAD model"
 permalink: /drone-tracking/
-layout: project
-author_profile: true
+layout: paper
 mathjax: true
 venue: "Ongoing research, 2026"
 byline:
   - name: "Tomáš Jelínek"
-    url: "/"
+    url: "https://tjelinek.github.io/"
 affiliation: "Czech Technical University in Prague"
 note: "Flights and the YOLOv5-6D weights come from the Multi-Robot Systems group, CTU in Prague."
 teaser: "/assets/images/projects/drone_context.jpg"

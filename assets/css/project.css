@@ -1,10 +1,13 @@
-/* Project pages (_layouts/project.html): academic project page look under the site's masthead, without the
-   author sidebar. Scoped to .layout--project, linked from _includes/head/custom.html only on those pages. */
+/* Project pages (_layouts/project.html): academic project page look under the site's masthead, with the
+   author sidebar (non-paper projects) or one centred column (papers, .project--centred). Scoped to .layout--project, linked from _includes/head/custom.html only on those pages. */
 
 .layout--project .page__footer { margin-top: 2em; }
 
-/* One centred column: undo the theme's right float, sidebar width and table-of-contents padding. */
-.layout--project .page { float: none; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0; }
+/* The theme reserves 200px / 300px of right padding for a table of contents these pages do not have. */
+@media (min-width: 1024px) { .layout--project .page { padding-right: 40px; } }
+@media (min-width: 1280px) { .layout--project .page { padding-right: 60px; } }
+/* Papers: one centred column, undoing the theme's right float and sidebar width. */
+.layout--project .page.project--centred { float: none; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0; }
 
 .project { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #333; }
 .project p, .project li { font-size: 16.5px; line-height: 1.72; }

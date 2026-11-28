@@ -2,13 +2,15 @@
 layout: default
 ---
 {% comment %}
-Project page: the site masthead (no author sidebar) over one centred content column styled like an academic
-project page (centred title block, venue badge, authors, pill buttons, teaser, sections, BibTeX).
+Project page: the site masthead over a content column styled like an academic project page. With
+`author_profile: true` (non-paper projects) the bio sidebar is shown; papers set it false and get one centred column (centred title block, venue badge, authors, pill buttons, teaser, sections, BibTeX).
 Front matter: title, subtitle, venue, byline [{name, url}] (not `authors`: the theme reads that key as the author profile), affiliation, note, links [{label, url, icon}],
 teaser (image path) or teaser_video (mp4 path), teaser_caption, bibtex. Styles: assets/css/project.css.
 {% endcomment %}
 <div id="main" role="main">
-  <article class="page project" itemscope itemtype="https://schema.org/ScholarlyArticle">
+  {% include sidebar.html %}
+
+  <article class="page project{% unless page.author_profile %} project--centred{% endunless %}" itemscope itemtype="https://schema.org/ScholarlyArticle">
     <meta itemprop="headline" content="{{ page.title | escape_once }}">
     {% if page.excerpt %}<meta itemprop="description" content="{{ page.excerpt | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
 
