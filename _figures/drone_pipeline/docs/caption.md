@@ -1,0 +1,6 @@
+**Figure 2.** The pipeline, illustrated on frame 180 of the validation flight camp_fall_20. Offline, once per
+airframe: crops of the leader from non-validation flights with ground-truth poses become a coloured mesh and then a
+splat model. Online, every frame: a look-at crop is placed by the last pose (blue footprint in the input frame), a
+distilled U-Net segments it, and render-and-compare aligns the model's silhouette (outline) to the mask (green); the
+output is the leader's 6-DoF pose, drawn as the model rendered over the crop with its axes. YOLOv5-6D supplies the
+crop box when the tracker is lost and a rotation seed before each periodic search.

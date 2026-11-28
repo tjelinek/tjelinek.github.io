@@ -1,0 +1,274 @@
+{
+  "title": "Drone tracking pipeline",
+  "caption": "Headline arm rendercmp_cpu_e2e_laptop (configs/tracking/rendercmp_cpu_e2e_laptop.py), all on the CPU of a laptop (i7-1355U, no GPU) and without any GT box: 4.1 deg val mean of per-flight median absolute rotation error, 8.2 deg mean of per-flight means, 84% of frames within 15 deg, 50 ms/frame (20 fps): crop 8, U-Net masks 4, tracker 25, live YOLOv5-6D 14 (about 215 ms per call, while lost and before each 30-frame search). The heading-corrected GT pose is used only for evaluation.",
+  "categories": {
+    "data": {
+      "label": "Input data",
+      "fill": "#EEF1F3",
+      "stroke": "#5B6B73"
+    },
+    "geometry": {
+      "label": "Cropping",
+      "fill": "#E4EEF9",
+      "stroke": "#2F6DB5"
+    },
+    "segment": {
+      "label": "Segmentation",
+      "fill": "#E2F3EB",
+      "stroke": "#2E8B66"
+    },
+    "model": {
+      "label": "3D model building",
+      "fill": "#EFE7F6",
+      "stroke": "#7B4FA6"
+    },
+    "pose": {
+      "label": "Single-frame pose",
+      "fill": "#FCEADF",
+      "stroke": "#C4622D"
+    },
+    "temporal": {
+      "label": "Temporal reasoning",
+      "fill": "#FBF1D2",
+      "stroke": "#A9820F"
+    },
+    "output": {
+      "label": "Output / evaluation",
+      "fill": "#FAE3E8",
+      "stroke": "#B23A55"
+    }
+  },
+  "nodes": [
+    {
+      "id": "ref_flights",
+      "cat": "data",
+      "col": 0,
+      "row": 0,
+      "title": "Reference flights",
+      "lines": [
+        "non-val flights,",
+        "same airframe, GT poses"
+      ],
+      "code": "data_providers/tilt_dataset.py"
+    },
+    {
+      "id": "ref_views",
+      "cat": "segment",
+      "col": 1,
+      "row": 0,
+      "title": "Reference views",
+      "lines": [
+        "~200 crops, 2.5° cells,",
+        "SAM2 box+point masks"
+      ],
+      "code": "onboarding/tilt_reference.py"
+    },
+    {
+      "id": "astra",
+      "cat": "model",
+      "col": 2,
+      "row": 0,
+      "title": "Astra mesh",
+      "lines": [
+        "coloured mesh built by",
+        "the GPT-6 Astra agent"
+      ],
+      "code": "onboarding/drone_models.py::reconstruct_astra"
+    },
+    {
+      "id": "splats",
+      "cat": "model",
+      "col": 3,
+      "row": 0,
+      "title": "Splat model",
+      "lines": [
+        "surface splats, colours",
+        "fitted to the views"
+      ],
+      "code": "onboarding/drone_models.py"
+    },
+    {
+      "id": "frame",
+      "cat": "data",
+      "col": 0,
+      "row": 1,
+      "title": "Frame",
+      "lines": [
+        "follower camera image,",
+        "no box given"
+      ],
+      "code": "data_providers/tilt_dataset.py"
+    },
+    {
+      "id": "crop",
+      "cat": "geometry",
+      "col": 1,
+      "row": 1,
+      "title": "Look-at crop",
+      "lines": [
+        "model projected at the",
+        "last pose (YOLO box",
+        "when lost), 128 px"
+      ],
+      "code": "run_tilt.py::OnlineInputs"
+    },
+    {
+      "id": "sam3",
+      "cat": "segment",
+      "col": 2,
+      "row": 1,
+      "title": "U-Net masks",
+      "lines": [
+        "98k parameters, distilled",
+        "from SAM 3.1, CPU"
+      ],
+      "code": "pose_estimation/drone_segmenter.py"
+    },
+    {
+      "id": "rc",
+      "cat": "pose",
+      "col": 3,
+      "row": 1,
+      "title": "Render-and-compare",
+      "lines": [
+        "silhouette LM on the CPU",
+        "from the last pose; search",
+        "if IoU < 0.5, every 30th"
+      ],
+      "code": "pose_estimation/render_compare_cpu.py"
+    },
+    {
+      "id": "output",
+      "cat": "output",
+      "col": 4,
+      "row": 1,
+      "title": "6-DoF leader pose",
+      "lines": [
+        "eval: absolute rotation",
+        "error vs heading-corrected GT"
+      ],
+      "code": "eval/eval_tracking.py"
+    },
+    {
+      "id": "yolo",
+      "cat": "pose",
+      "col": 2,
+      "row": 2,
+      "title": "YOLOv5-6D + PnP",
+      "lines": [
+        "live on the CPU while lost",
+        "and before each search:",
+        "box + rotation seed"
+      ],
+      "code": "adapters/yolo6d_adapter.py"
+    }
+  ],
+  "edges": [
+    {
+      "from": "ref_flights",
+      "to": "ref_views"
+    },
+    {
+      "from": "ref_views",
+      "to": "astra"
+    },
+    {
+      "from": "astra",
+      "to": "splats"
+    },
+    {
+      "from": "splats",
+      "to": "rc",
+      "label": "3D model"
+    },
+    {
+      "from": "frame",
+      "to": "crop"
+    },
+    {
+      "from": "crop",
+      "to": "sam3"
+    },
+    {
+      "from": "sam3",
+      "to": "rc",
+      "label": "mask"
+    },
+    {
+      "from": "rc",
+      "to": "output"
+    },
+    {
+      "from": "frame",
+      "to": "yolo",
+      "from_side": "bottom",
+      "to_side": "left"
+    },
+    {
+      "from": "yolo",
+      "to": "rc",
+      "from_side": "right",
+      "to_side": "bottom",
+      "label": "search seed"
+    },
+    {
+      "from": "yolo",
+      "to": "crop",
+      "from_side": "top",
+      "to_side": "bottom",
+      "label": "box when lost"
+    }
+  ],
+  "groups": [
+    {
+      "label": "Offline, once per airframe",
+      "kind": "lane",
+      "nodes": [
+        "ref_flights",
+        "ref_views",
+        "astra",
+        "splats"
+      ]
+    },
+    {
+      "label": "Online, every frame",
+      "kind": "lane",
+      "nodes": [
+        "frame",
+        "crop",
+        "sam3",
+        "rc",
+        "output",
+        "yolo"
+      ]
+    }
+  ],
+  "watch": [
+    "run_tilt.py::run_sequence",
+    "run_tilt.py::input_cameras",
+    "run_tilt.py::render_inputs",
+    "run_tilt.py::run_render_compare_sequence",
+    "run_tilt.py::build_references",
+    "configs/glopose_config.py::TrackingConfig",
+    "configs/tracking/rendercmp_astra_sam3.py",
+    "pose_estimation/render_compare.py",
+    "onboarding/drone_models.py::reconstruct_astra",
+    "onboarding/tilt_reference.py",
+    "utils/virtual_camera.py",
+    "utils/splat_renderer.py",
+    "data_providers/tilt_dataset.py::fit_camera_correction",
+    "data_providers/tilt_dataset.py::gt_leader_in_camera",
+    "eval/eval_tracking.py::evaluate_tracking",
+    "configs/tracking/rendercmp_zoomhold_init_yolo6d_airframe_rot.py",
+    "adapters/yolo6d_adapter.py",
+    "run_tilt.py::yolo6d_poses",
+    "run_tilt.py::fit_yolo6d_boxes",
+    "run_tilt.py::OnlineInputs",
+    "run_tilt.py::crop_view",
+    "pose_estimation/render_compare_cpu.py",
+    "pose_estimation/drone_segmenter.py",
+    "adapters/yolo6d_runner.py",
+    "configs/tracking/rendercmp_cpu_cnn.py",
+    "configs/tracking/rendercmp_cpu_e2e_laptop.py"
+  ]
+}

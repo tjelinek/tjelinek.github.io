@@ -38,8 +38,8 @@ summarised per flight by its median, its mean and the share of frames with $$e_t
 ## 2. Method
 
 <figure>
-  <img src="/assets/images/projects/drone_pipeline.svg" alt="Pipeline: offline model building from reference flights, online crop, U-Net mask, render-and-compare, YOLOv5-6D re-seeding">
-  <figcaption><b>Figure 2.</b> The pipeline. Offline, once per airframe: reference views from non-validation flights become a splat model. Online, every frame: a look-at crop placed by the last pose, a distilled U-Net mask, and a silhouette render-and-compare refinement; YOLOv5-6D supplies the crop and a rotation seed when the tracker is lost and before each periodic search.</figcaption>
+  <img src="/assets/images/projects/drone_pipeline.jpg" alt="Pipeline illustrated on one frame: offline, reference crops become a splat model; online, the camera frame is cropped, segmented and matched against the model, giving the leader pose; YOLOv5-6D re-seeds when lost">
+  <figcaption><b>Figure 2.</b> The pipeline, illustrated on frame 180 of validation flight camp_fall_20. Offline, once per airframe: crops of the leader from non-validation flights with ground-truth poses become a coloured mesh and then a splat model. Online, every frame: a look-at crop placed by the last pose (blue footprint in the input frame) is segmented by a distilled U-Net, and render-and-compare aligns the model's silhouette (outline) to the mask (green). The output is the leader's 6-DoF pose, shown as the model rendered over the crop with its axes. YOLOv5-6D supplies the crop box when the tracker is lost and a rotation seed before each periodic search.</figcaption>
 </figure>
 
 ### 2.1 A drone model from past flights
