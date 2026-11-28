@@ -28,7 +28,7 @@ export default async function draw(F, L) {
   const ySub = yI + hRow + 3.6;                            // first sub-label baseline
 
   // lanes
-  for (const [ln, t] of [[lane1, 'OFFLINE, ONCE PER AIRFRAME'], [lane2, 'ONLINE, EVERY FRAME']]) {
+  for (const [ln, t] of [[lane1, 'OFFLINE, ONCE PER DRONE'], [lane2, 'ONLINE, EVERY FRAME']]) {
     L.rect(root, mm(1), mm(ln.y), mm(181), mm(ln.h), { r: mm(2.6), fill: K.lane, stroke: K.laneLine, width: 0.5 });
     L.text(root, mm(x0), mm(ln.y + 4.4), t, { size: 6.4, weight: 'bold', color: '#7d8a93' });
   }
@@ -65,7 +65,7 @@ export default async function draw(F, L) {
   const fb = fpt.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
   for (const [a, b] of [[[fb[2], fb[1]], [mm(xs[1]), mm(cy0)]], [[fb[2], fb[3]], [mm(xs[1]), mm(cy0 + s)]]])
     L.line(root, a, b, { stroke: K.crop, width: 0.5, dash: '1.6 1.1', opacity: 0.8 });
-  title(cx(1), yT, 'Look-at crop', K.crop);
+  title(cx(1), yT, 'Crop', K.crop);
   const tc = tile(xs[1], cy0, s, s, '/figure/art/crop.png', { px: [512, 512], stroke: K.crop, sw: 0.9 });
   tc.frame();
   subs(cx(1), ySub, ['placed by the', 'last pose, 128 px']);
@@ -75,7 +75,7 @@ export default async function draw(F, L) {
   const tm = tile(xs[2], cy0, s, s, null, { bg: '#f1f3f4' });
   for (const c of art.crop.mask_contour) poly(tm.g, c.map(px(xs[2], cy0, s)), { fill: K.seg, stroke: 'none' });
   tm.frame();
-  subs(cx(2), ySub, ['98k parameters,', 'distilled from SAM 3.1']);
+  subs(cx(2), ySub, ['distilled from SAM 3.1']);
 
   // d. render-and-compare: the mask (green) against the model's silhouette at the pose (outline)
   title(cx(3), yT, 'Render-and-compare', K.pose);
@@ -91,7 +91,7 @@ export default async function draw(F, L) {
 
   // e. output: the splat model rendered at the tracked pose over the crop, with the pose axes
   const oy = tileTop(so);
-  title(cx(4, so), yT, '6-DoF leader pose', K.out);
+  title(cx(4, so), yT, '6-DoF pose', K.out);
   const to = tile(xs[4], oy, so, so, '/figure/art/crop.png', { px: [512, 512], stroke: K.out, sw: 1.1 });
   L.image(L.group(to.g, { opacity: 0.9 }).node, '/figure/art/render.png', mm(xs[4]), mm(oy), mm(so), { h: mm(so), pxw: 512, pxh: 512 });
   const P = px(xs[4], oy, so), [o, ax, ay, az] = art.crop.axes.map(P);
@@ -147,7 +147,6 @@ export default async function draw(F, L) {
     L.rect(t.g, mm(x + b[0] * sc - pad), mm(y + b[1] * sc - pad), mm((b[2] - b[0]) * sc + 2 * pad), mm((b[3] - b[1]) * sc + 2 * pad),
       { fill: 'none', stroke: '#ffffff', width: 0.45, opacity: 0.9 });
   });
-  subs(xs[0] + fw / 2, oSub, ['non-val flights, same airframe, GT poses']);
 
   // reference views: crops of the reference set
   const nv = 4, vw = 9.6, vg = 1.25, vx0 = xs[1], vW = nv * vw + (nv - 1) * vg;
@@ -155,20 +154,18 @@ export default async function draw(F, L) {
   const vy = oI + (oh - vw) / 2;
   for (let k = 0; k < nv; k++) tile(vx0 + k * (vw + vg), vy, vw, vw, `/figure/art/ref${k}.jpg`, { px: [256, 256] }).frame();
   L.dots(root, mm(vx0 + vW + 1.2), mm(vx0 + vW + 4.2), mm(vy + vw / 2));
-  subs(vx0 + vW / 2 + 2, oSub, ['~200 crops, 2.5° cells']);
 
   // Astra mesh: Blender render of the mesh with Astra's own colours (render3d.py)
   const sx = xs[3] + 3, sw = wAll - sx;
   const mx = vx0 + vW + 7.2, mw = sx - 3.6 - mx, mr = Math.min(mw, 15);
   title(mx + mw / 2, oT, 'Astra mesh', K.model);
   L.image(root, '/figure/art/mesh.png', mm(mx + (mw - mr) / 2), mm(oI + (oh - mr) / 2 + 0.3), mm(mr), { h: mm(mr), pxw: 1024, pxh: 1024 });
-  subs(mx + mw / 2, oSub, ['coloured mesh']);
 
   // splat model: three renders of the fitted splats
   title(sx + sw / 2, oT, 'Splat model', K.model);
   const rw = 15.5;
   [0, 1, 2].forEach((k) => L.image(root, `/figure/art/model${k}.png`, mm(sx + k * (sw - rw) / 2), mm(oI + (oh - rw) / 2 + 0.3), mm(rw), { h: mm(rw), pxw: 512, pxh: 512 }));
-  subs(sx + sw / 2, oSub, ['~5.5k splats, colours fitted to the views']);
+  subs(sx + sw / 2, oSub, ['~5.5k splats']);
 
   // offline arrows and the model into render-and-compare
   const yo = oI + oh / 2;
