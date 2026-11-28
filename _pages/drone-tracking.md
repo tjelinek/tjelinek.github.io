@@ -11,7 +11,7 @@ byline:
 affiliation: "Czech Technical University in Prague"
 note: "Flights and the YOLOv5-6D weights come from the Multi-Robot Systems group, CTU in Prague."
 teaser: "/assets/images/projects/drone_context.jpg"
-teaser_caption: "A frame from the follower's camera (validation flight camp_fall_20). The leader, boxed, fills a few percent of the image, is often cut by the image border, and is seen against sky, forest and grass within one flight."
+teaser_caption: "<b>Figure 1.</b> A frame from the follower's camera (validation flight camp_fall_20). The leader, boxed, fills a few percent of the image, is often cut by the image border, and is seen against sky, forest and grass within one flight."
 excerpt: "Tracking the full 6-DoF pose of one quadrotor from a camera on another, in the wild, with a drone model rebuilt from past flights and a render-and-compare tracker that runs in real time on a laptop CPU."
 ---
 ## Abstract
@@ -39,7 +39,7 @@ summarised per flight by its median, its mean and the share of frames with $$e_t
 
 <figure>
   <img src="/assets/images/projects/drone_pipeline.svg" alt="Pipeline: offline model building from reference flights, online crop, U-Net mask, render-and-compare, YOLOv5-6D re-seeding">
-  <figcaption>The pipeline. Offline, once per airframe: reference views from non-validation flights become a splat model. Online, every frame: a look-at crop placed by the last pose, a distilled U-Net mask, and a silhouette render-and-compare refinement; YOLOv5-6D supplies the crop and a rotation seed when the tracker is lost and before each periodic search.</figcaption>
+  <figcaption><b>Figure 2.</b> The pipeline. Offline, once per airframe: reference views from non-validation flights become a splat model. Online, every frame: a look-at crop placed by the last pose, a distilled U-Net mask, and a silhouette render-and-compare refinement; YOLOv5-6D supplies the crop and a rotation seed when the tracker is lost and before each periodic search.</figcaption>
 </figure>
 
 ### 2.1 A drone model from past flights
@@ -114,7 +114,7 @@ The CPU budget of the end-to-end tracker is 8 ms for the crop, 4 ms for the mask
 
 <figure>
   <img src="/assets/images/projects/drone_qualitative.jpg" alt="Four crops with the tracked and the ground-truth pose drawn as wireframes">
-  <figcaption>Tracked pose (orange) against the ground truth (blue) on camp_fall_20, CPU end to end. The wireframe is a schematic quadrotor (arms, rotor rings, legs, mast) drawn at each pose; the ground truth is moved sideways onto the labelled box, since its position is off by a few decimetres while its orientation is good. The two agree to 1 to 3° on typical frames of this flight (median 2.8°).</figcaption>
+  <figcaption><b>Figure 3.</b> Tracked pose (orange) against the ground truth (blue) on camp_fall_20, CPU end to end. The wireframe is a schematic quadrotor (arms, rotor rings, legs, mast) drawn at each pose; the ground truth is moved sideways onto the labelled box, since its position is off by a few decimetres while its orientation is good. The two agree to 1 to 3° on typical frames of this flight (median 2.8°).</figcaption>
 </figure>
 
 **Live.** Replayed in real time into a one-frame camera slot (a frame that arrives while the tracker is busy replaces the waiting one), the laptop processes 72 to 87% of the frames with p95 latency under 100 ms. Accuracy *as shown*, the newest pose at every camera frame, drops from 4.1 to 6.5°: dropped frames and seeds that are about 10 frames old make each loss longer. Running YOLOv5-6D synchronously processed only 25% of one flight's frames; it now runs asynchronously, on its own cores. On the follower's onboard computer (CPU only) every frame is processed. There the tracker once locked onto a wrong pose 44° off that fits the mask better than the right one; a seed veto (two consecutive YOLO seeds more than 30° from the track replace it) took that flight from 38.3 to 10.1° and the validation mean from 10.1 to 4.5°, with offline results unchanged.
