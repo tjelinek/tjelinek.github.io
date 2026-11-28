@@ -1,16 +1,24 @@
 ---
 title: "Differentiable Object Reconstruction and Tracking"
+subtitle: "Joint 6-DoF pose and mesh recovery by differentiable rendering, and the two failure modes that ended it"
+venue: "Discontinued research project"
+byline:
+  - name: "Tomáš Jelínek"
+    url: "/"
+affiliation: "Visual Recognition Group, Czech Technical University in Prague"
+note: "The lessons fed directly into the [correspondence-based reconstruction pipeline](/reconstruction/)."
 permalink: /differentiable-reconstruction/
-layout: single
+layout: project
 author_profile: true
-toc: false
 mathjax: true
 excerpt: "A differentiable-rendering approach to joint 6DoF pose and mesh recovery, and the two failure modes (flat-disk collapse, correlated occlusion outliers) that ended it."
 ---
 
-*Discontinued research project. The lessons fed directly into the [correspondence-based reconstruction pipeline](/reconstruction/).*
+## Overview
 
 Building on the model-free tracker of Rozumnyi et al. [\[1\]](#ref-1), we are given a video stream $$\{I_1, \dots, I_n\}$$ of a rigid object and an initial segmentation mask $$S_1$$, and we seek globally consistent 6DoF poses $$\mathbf{p}_1, \dots, \mathbf{p}_n$$ together with a 3D model represented as a mesh $$M$$. Under the rigidity assumption $$M$$ is constant across frames; it is recovered by deforming per-vertex offsets from a prototype (a sphere whose radius matches the projected object in $$I_1$$) through a differentiable renderer.
+
+## Method
 
 The poses and mesh are fit over a sparse keyframe set $$K_n \subseteq \{1, \dots, n-1\}$$. Let $$\hat{I}_i$$ and $$\hat{S}_i$$ be the appearance and silhouette rendered from $$M$$ at pose $$\mathbf{p}_i = (T_i, Q_i)$$ (translation and unit quaternion), $$F(I_i)$$ the deep features of frame $$I_i$$, $$S_i$$ its input segmentation, and $$\mu_n = (\lvert K_n \rvert + 1)^{-1}$$. The appearance term uses a Cauchy robust norm $$\lVert \cdot \rVert_\gamma$$, the silhouette term an IoU plus a distance-transform ($$\mathrm{DT}$$) penalty:
 
@@ -36,6 +44,8 @@ $$
 
 These combine into $$L = \alpha_F L_F + \alpha_S L_S + \alpha_M L_M + \alpha_L L_L + \alpha_T L_T$$. A frame is promoted to a keyframe only when its view differs sufficiently from the last: relative translation above half the object size, or relative rotation above $$45^\circ$$. The Laplacian term matters in practice: without it the optimization grows large spikes; with it the regularizer's optimum is a flat surface with uniformly spaced vertices.
 
+## Why it was discontinued
+
 For many objects, especially untextured ones, the mesh collapses into a flat disk within the first few observed frames. The easy fixes (hyper-parameter tuning, adding random frames as keyframes) did not help: the degenerate solution simply blends the texture onto the flat disk to minimize the appearance loss.
 
 The intended remedy was to pre-warp the object pose using 2D-to-2D correspondences from optical flow, minimizing the rendered flow error
@@ -48,12 +58,14 @@ between the flow induced by the relative pose $$\Delta\mathbf{p}_{ij}$$ of frame
 
 The decisive obstacle was occlusion. Neither optical flow (RAFT [\[3\]](#ref-3), MFT [\[4\]](#ref-4)) nor dense matchers (RoMa [\[5\]](#ref-5)) reliably predict occlusion, and, worse, the occluded matches were spatially correlated rather than independent. That correlation violates the core assumption of RANSAC, so even RANSAC-filtered correspondences stayed contaminated. Circular and transitive correspondence checks could catch some of it, but only by slowing an already slow pipeline further. The project was discontinued, and the insight that correspondence outliers are correlated (not independent) carried directly into the design of the [correspondence-based pipeline](/reconstruction/).
 
----
+## References
 
-**References**
+<div class="references" markdown="1">
 
 <a id="ref-1"></a>[1] D. Rozumnyi, J. Matas, M. Pollefeys, V. Ferrari, M. R. Oswald. *Tracking by 3D Model Estimation of Unknown Objects in Videos.* ICCV, 2023.<br>
 <a id="ref-2"></a>[2] M. Desbrun, M. Meyer, P. Schröder, A. H. Barr. *Implicit Fairing of Irregular Meshes Using Diffusion and Curvature Flow.* SIGGRAPH, 1999.<br>
 <a id="ref-3"></a>[3] Z. Teed, J. Deng. *RAFT: Recurrent All-Pairs Field Transforms for Optical Flow.* ECCV, 2020.<br>
 <a id="ref-4"></a>[4] M. Neoral, J. Šerých, J. Matas. *MFT: Long-Term Tracking of Every Pixel.* WACV, 2024.<br>
 <a id="ref-5"></a>[5] J. Edstedt, Q. Sun, G. Bökman, M. Wadenbäck, M. Felsberg. *RoMa: Robust Dense Feature Matching.* CVPR, 2024.
+
+</div>

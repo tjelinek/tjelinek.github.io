@@ -16,6 +16,13 @@
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 {% endif %}
 
+<!-- Project pages (_layouts/project.html) -->
+{% if page.layout == "project" %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.2/css/academicons.min.css">
+<link rel="stylesheet" href="{{ '/assets/css/project.css' | relative_url }}">
+{% endif %}
+
 <!-- Masthead "Projects" dropdown menu -->
 <style>
   /* The theme clips .visible-links with overflow:hidden, which hides the

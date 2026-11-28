@@ -1,0 +1,85 @@
+/* Project pages (_layouts/project.html): academic project page look inside the site's masthead + author
+   sidebar. Scoped to .layout--project, linked from _includes/head/custom.html only on those pages. */
+
+.layout--project .page__footer { margin-top: 2em; }
+
+/* Wide column: the theme reserves 200px / 300px of right padding for a table of contents these pages do
+   not have. Only the padding is reclaimed; the width keeps room for the left author sidebar. */
+@media (min-width: 1024px) { .layout--project .page { padding-right: 40px; } }
+@media (min-width: 1280px) { .layout--project .page { padding-right: 60px; } }
+
+.project { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #333; }
+.project p, .project li { font-size: 16.5px; line-height: 1.72; }
+
+/* Title block: white card with a bottom rule */
+.project-header {
+  text-align: center; background: #fff; border: 1px solid #ebebeb; border-radius: 12px;
+  padding: 44px 24px 36px; margin: 1em 0 32px;
+}
+.project-title { font-size: 36px; font-weight: 700; line-height: 1.2; margin: 0; color: #222; }
+.project-subtitle { font-size: 21px; color: #555; margin-top: 10px; line-height: 1.4; }
+.project-venue {
+  display: inline-flex; align-items: center; margin-top: 16px; padding: 5px 15px;
+  font-size: 16px; font-weight: 700; letter-spacing: 0.02em; color: #b8860b;
+  border: 2px solid #daa520; border-radius: 10px; background: rgba(218, 165, 32, 0.1);
+}
+.project-authors { font-size: 17px; color: #555; margin-top: 16px; }
+.project-authors a { color: #0066cc; text-decoration: none; }
+.project-authors a:hover { text-decoration: underline; }
+.project-affiliation { font-size: 15px; color: #777; margin-top: 4px; }
+.project-note { font-size: 14px; color: #888; margin-top: 14px; }
+.project-links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.pub-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: 9999px;
+  background: #363636; color: #fff !important; text-decoration: none !important; font-size: 15px; font-weight: 500;
+  transition: background 0.15s;
+}
+.pub-btn:hover { background: #555; }
+
+/* Sections */
+.project-content { margin-bottom: 40px; }
+.project-content h2 {
+  font-size: 28px; font-weight: 700; color: #222; margin: 52px 0 18px; padding-bottom: 0; border-bottom: none;
+}
+.project-content h2::after {
+  content: ''; display: block; width: 40px; height: 3px; background: #0066cc; border-radius: 2px; margin-top: 10px;
+}
+.project-content h3 { font-size: 19px; font-weight: 600; color: #222; margin: 30px 0 10px; }
+.project-content a { color: #0066cc; }
+
+/* Figures */
+.project figure { margin: 28px 0; }
+.project figure img, .project figure video {
+  width: 100%; height: auto; display: block; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); background: #fff;
+}
+.project figure.half { display: flex; flex-wrap: wrap; gap: 12px; }
+.project figure.half img { width: calc(50% - 6px); }
+.project figure.half figcaption { width: 100%; }
+.project figcaption {
+  font-family: inherit; font-size: 14.5px; line-height: 1.6; color: #666; margin-top: 12px;
+}
+.project-teaser { margin-top: 0 !important; }
+
+/* Tables */
+.project table { font-size: 15px; display: table; width: 100%; border-collapse: collapse; background: #fff; margin: 20px 0; }
+.project th { background: #f2f4f6; font-weight: 600; }
+.project th, .project td { padding: 8px 12px; border-bottom: 1px solid #e6e6e6; }
+
+/* References and BibTeX */
+.project .references p { font-size: 14px; line-height: 1.65; color: #555; }
+.citation-wrap { position: relative; }
+.copy-btn {
+  position: absolute; top: 10px; right: 10px; padding: 4px 12px; border-radius: 9999px; border: 1px solid #d8d8d8;
+  background: #fff; color: #555; font: 500 13px 'Inter', sans-serif; cursor: pointer;
+}
+.copy-btn:hover { background: #f2f2f2; color: #111; }
+.citation-box {
+  background: #f7f9fb; padding: 22px 24px; border-radius: 0 12px 12px 0; border-left: 4px solid #0066cc;
+  font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; margin: 0;
+}
+
+@media (max-width: 600px) {
+  .project-title { font-size: 28px; }
+  .project-subtitle { font-size: 18px; }
+  .project figure.half img { width: 100%; }
+}

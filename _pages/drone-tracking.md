@@ -1,21 +1,24 @@
 ---
-title: "Drone-to-Drone 6-DoF Tracking without a CAD Model"
+title: "Drone-to-Drone Tracking"
+subtitle: "Real-time 6-DoF pose of a quadrotor from another drone's camera, without a CAD model"
 permalink: /drone-tracking/
-layout: single
+layout: project
 author_profile: true
-toc: false
 mathjax: true
+venue: "Ongoing research, 2026"
+byline:
+  - name: "Tomáš Jelínek"
+    url: "/"
+affiliation: "Czech Technical University in Prague"
+note: "Flights and the YOLOv5-6D weights come from the Multi-Robot Systems group, CTU in Prague."
+teaser: "/assets/images/projects/drone_context.jpg"
+teaser_caption: "A frame from the follower's camera (validation flight camp_fall_20). The leader, boxed, fills a few percent of the image, is often cut by the image border, and is seen against sky, forest and grass within one flight."
 excerpt: "Tracking the full 6-DoF pose of one quadrotor from a camera on another, in the wild, with a drone model rebuilt from past flights and a render-and-compare tracker that runs in real time on a laptop CPU."
 ---
+## Abstract
 
-*Research project, ongoing (2026); not submitted. Flights and the YOLOv5-6D weights come from the Multi-Robot Systems group, CTU in Prague.*
+A follower drone must know where a leader drone is *and how it is oriented*: the leader's attitude reveals its thrust direction, hence its acceleration, long before its position changes. We track the leader's full pose (rotation and translation in the follower camera) from monocular video recorded outdoors, with no CAD model of the leader, no ground-truth 2D box and no GPU. A splat model of the airframe is rebuilt from a few hundred views of earlier flights; at run time a look-at crop placed by the previous pose is segmented by a 98k-parameter U-Net distilled from SAM 3.1, and a silhouette Levenberg-Marquardt refinement with an analytic Jacobian aligns the model to the mask. A keypoint detector, YOLOv5-6D, re-seeds the tracker when it is lost. On five validation flights the tracker reaches **4.1° median rotation error, 84% of frames within 15°, at 20 fps on a laptop CPU**, against 8.4° for the detector alone, and keeps up in real time on the follower's onboard computer with 15 to 18 ms latency.
 
-**Abstract.** A follower drone must know where a leader drone is *and how it is oriented*: the leader's attitude reveals its thrust direction, hence its acceleration, long before its position changes. We track the leader's full pose (rotation and translation in the follower camera) from monocular video recorded outdoors, with no CAD model of the leader, no ground-truth 2D box and no GPU. A splat model of the airframe is rebuilt from a few hundred views of earlier flights; at run time a look-at crop placed by the previous pose is segmented by a 98k-parameter U-Net distilled from SAM 3.1, and a silhouette Levenberg-Marquardt refinement with an analytic Jacobian aligns the model to the mask. A keypoint detector, YOLOv5-6D, re-seeds the tracker when it is lost. On five validation flights the tracker reaches **4.1° median rotation error, 84% of frames within 15°, at 20 fps on a laptop CPU**, against 8.4° for the detector alone, and keeps up in real time on the follower's onboard computer with 15 to 18 ms latency.
-
-<figure>
-  <img src="/assets/images/projects/drone_context.jpg" alt="A follower camera frame with the leader drone at the right edge">
-  <figcaption>A frame from the follower's camera (validation flight camp_fall_20). The leader, boxed, fills a few percent of the image, is often cut by the image border, and is seen against sky, forest and grass within one flight.</figcaption>
-</figure>
 
 ## 1. Problem
 
