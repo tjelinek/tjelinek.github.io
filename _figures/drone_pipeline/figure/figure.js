@@ -87,7 +87,7 @@ export default async function draw(F, L) {
   tr.frame();
   L.text(root, mm(xs[3] + 1.4), mm(cy0 + s - 1.4), 'mask', { size: 5.5, weight: 'bold', color: K.seg, halo: true });
   L.text(root, mm(xs[3] + s - 1.4), mm(cy0 + s - 1.4), 'render', { size: 5.5, weight: 'bold', color: K.pose, halo: true, anchor: 'end' });
-  subs(cx(3), ySub, ['silhouette LM from', 'the last pose; search', 'if IoU < 0.5, every 30th']);
+  subs(cx(3), ySub, ['fits the outline to the mask;', 'searches at startup, every', '30 frames, or on poor fit']);
 
   // e. output: the splat model rendered at the tracked pose over the crop, with the pose axes
   const oy = tileTop(so);
