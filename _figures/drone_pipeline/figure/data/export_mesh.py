@@ -1,7 +1,7 @@
 """The Astra mesh of the mrs2025 reference model (vertices, faces and Astra's own vertex colours stored in model.npz)
 as figure/data/astra_mesh.ply in the drone's canonical pose for Blender: the rotor plane (least-variance principal
 plane of the vertices) horizontal, rotor axis along Blender +z, plus a camera looking down on it at EL radians, for
-render3d.py. UP_SIGN (checked on the render) puts the antenna up and the landing legs down."""
+render3d.py and for splat view 0 in export_art.py (R, centre: object -> Blender frame). UP_SIGN (checked on the render) puts the antenna up and the landing legs down."""
 import json
 from pathlib import Path
 import numpy as np, trimesh
@@ -18,5 +18,5 @@ trimesh.Trimesh(v, d['mesh_faces'], vertex_colors=np.c_[d['mesh_colors'], np.ful
                 process=False).export(OUT / 'astra_mesh.ply')
 ext = np.linalg.norm(v, axis=1).max()
 cam = ext * 2.7 * np.array([np.cos(EL) * np.cos(AZ), np.cos(EL) * np.sin(AZ), np.sin(EL)])
-json.dump(dict(cam=cam.tolist(), target=[0, 0, 0], fov_tan=0.5 / 1.6), open(OUT / 'mesh_view.json', 'w'))
+json.dump(dict(cam=cam.tolist(), target=[0, 0, 0], fov_tan=0.5 / 1.6, R=R.tolist(), centre=c.tolist()), open(OUT / 'mesh_view.json', 'w'))
 print(len(v), 'vertices', ext)

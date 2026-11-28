@@ -93,9 +93,18 @@ def look(az, el, dist_m):
     y = np.cross(z, x)
     R = np.stack([x, y, z])
     return R, -R @ cam
+def canonical():
+    # the Astra mesh render's view direction (export_mesh.py): drone level, rotor axis up in the image; the distance of the other views
+    mv = json.load(open(Path(__file__).resolve().parent / 'mesh_view.json'))
+    Rm, c0 = np.array(mv['R']), np.array(mv['centre'])
+    d = Rm.T @ np.array(mv['cam'])
+    cam = c0 + d / np.linalg.norm(d) * ext * 3.6
+    z = (c0 - cam) / np.linalg.norm(c0 - cam)
+    y = -Rm[2] + (Rm[2] @ z) * z; y /= np.linalg.norm(y)
+    R = np.stack([np.cross(y, z), y, z])
+    return R, -R @ cam
 Kr = np.array([[HI * 1.6, 0, HI / 2 - 0.5], [0, HI * 1.6, HI / 2 - 0.5], [0, 0, 1]])
-for k, (az, el) in enumerate([(0.6, 0.35), (2.2, 0.25), (-1.0, 0.9)]):
-    R, tt = look(az, el, ext * 3.6)
+for k, (R, tt) in enumerate([canonical(), look(2.2, 0.25, ext * 3.6), look(-1.0, 0.9, ext * 3.6)]):
     a2, c2 = render(t(model.points)[None], t(model.radius), t(model.opacity), t(R)[None], t(tt)[None], t(Kr)[None], HI,
                     colors=t(model.colors / 255.0), max_window=41)
     a2, c2 = a2[0].numpy(), c2[0].numpy()

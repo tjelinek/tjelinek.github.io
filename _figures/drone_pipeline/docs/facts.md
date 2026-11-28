@@ -40,7 +40,7 @@ A = figure/art/art.json + figure/data/export_art.py (stage images of one frame),
 | YOLO keypoints | A crop.yolo (centre + 8 box corners of this frame's YOLOv5-6D detection, mapped into the view) |
 
 Reference views shown (ref0-4) are colour crops of the reference set (mrs2025 airframe, non-validation flights).
-The splat renders (model0-2) are the splat model from three viewpoints. camp_fall_20 is a validation flight: its
+The splat renders (model0-2) are the splat model from three viewpoints; model0 uses the Astra mesh render's level view direction (rotor plane horizontal). camp_fall_20 is a validation flight: its
 frame appears only in the online lane.
 
 ## Revision 2 (user: "reference flights: use real images, astra mesh - use rendered mesh")
