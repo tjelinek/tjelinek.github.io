@@ -48,5 +48,5 @@ frame appears only in the online lane.
 | Item | Source |
 |---|---|
 | Reference-flight frames | export_flights.py: camp_fall_13 frame 3302, camp_fall_18 frame 607, camp_fall_23 frame 16; all in `REFERENCE_SEQUENCES['mrs2025']` (data_providers/tilt_dataset.py), none a validation flight; white box = the labelled 2D box of that frame |
-| Astra mesh render | `mesh_vertices`, `mesh_faces`, `mesh_colors` of the mrs2025 reference `model.npz` (Astra's own vertex colours; reconstruct_astra keeps them for display), rendered in Blender (render3d.py) from the first splat view's camera; orientation checked against a numpy projection of the vertices with that camera |
+| Astra mesh render | `mesh_vertices`, `mesh_faces`, `mesh_colors` of the mrs2025 reference `model.npz` (Astra's own vertex colours; reconstruct_astra keeps them for display), rendered in Blender (render3d.py) in the canonical level pose: rotor plane (least-variance principal plane) horizontal, antenna up and landing legs down (checked on the render), 3/4 view 22° from above |
 | "coloured mesh" | P node lines (now the sub-label under the render) |

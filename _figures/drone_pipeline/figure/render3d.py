@@ -1,4 +1,4 @@
-"""Blender render of the Astra mesh (figure/data/astra_mesh.ply, Astra's vertex colours) from the first splat view,
+"""Blender render of the Astra mesh (figure/data/astra_mesh.ply, Astra's vertex colours) in its canonical level pose,
 transparent background, for the "Astra mesh" node. Run: blender -b --factory-startup -P figure/render3d.py"""
 import json, math
 from pathlib import Path
