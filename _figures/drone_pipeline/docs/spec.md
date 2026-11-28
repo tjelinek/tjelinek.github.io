@@ -4,7 +4,7 @@
 online chain. Kept from the original: nodes, edges, edge labels, lanes, category colours.
 **Takeaway:** see brief.
 **Size:** 183 mm × about 100 mm.
-**Hero:** the online chain's image tiles (real images of one tracked frame); route flat (images placed with L.image,
+**Hero:** the online chain's image tiles; the Astra mesh is a Blender render (3d=render: it sits beside photos and splat renders, so a photographic look matches) (real images of one tracked frame); route flat (images placed with L.image,
 vector overlays from art.json). No Blender: the objects are camera images, not a device.
 
 ## Panels
@@ -13,9 +13,9 @@ One panel, no letters (a web figure with one diagram).
 ## Components
 | Lane | Component | Label | Look | Source |
 |---|---|---|---|---|
-| offline | Reference flights | Reference flights | film strip of three frames (vector: sky, ground, small dark drone) | draw (no non-val frame exported; a val frame here would be wrong) |
+| offline | Reference flights | Reference flights | film strip holding three real frames of reference flights, labelled box in white | fetch: flight0-2.jpg (export_flights.py, reference flights only) |
 | offline | Reference views | Reference views | five rounded photo tiles in a row | fetch: figure/art/ref0-4.jpg |
-| offline | Astra mesh | Astra mesh | pill node, purple accent, no image | draw (no mesh render available) |
+| offline | Astra mesh | Astra mesh | Blender render of the Astra mesh, transparent background, sub-label "coloured mesh" | render: figure/render3d.py (Cycles, vertex colours, three area lights) |
 | offline | Splat model | Splat model | three splat renders, transparent background, overlapping | fetch: model0-2.png |
 | online | Frame (input) | Frame | wide photo tile, blue crop footprint quad | fetch: frame.jpg + A.frame.footprint |
 | online | Look-at crop | Look-at crop | square photo tile, blue frame; zoom lines from the footprint | fetch: crop.png |

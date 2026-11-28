@@ -133,21 +133,20 @@ export default async function draw(F, L) {
 
   // ---- offline lane ---------------------------------------------------------------------------------------
   const oT = lane1.y + 9.4, oI = oT + 2, oh = 13.5, oSub = oI + oh + 3.4;
-  // reference flights: a film strip (non-validation flights; no image of them is shown)
-  const fsw = fw * 0.82, fsx = xs[0] + (fw - fsw) / 2;
+  // reference flights: a film strip of real frames from three mrs2025 reference flights (export_flights.py)
+  const fsw = fw * 0.95, fsx = xs[0] + (fw - fsw) / 2;
   title(xs[0] + fw / 2, oT, 'Reference flights', K.data);
   L.rect(root, mm(fsx), mm(oI), mm(fsw), mm(oh), { r: mm(1.2), fill: '#3b4348' });
-  for (let k = 0; k < 14; k++) for (const yh of [oI + 0.8, oI + oh - 1.7])
-    L.rect(root, mm(fsx + 1.2 + k * (fsw - 2.4) / 14), mm(yh), mm(1.3), mm(0.9), { r: 0.6, fill: '#d9dde0' });
-  const nfr = 3, fwi = (fsw - 4) / nfr;
-  for (let k = 0; k < nfr; k++) {
-    const x = fsx + 1.2 + k * (fwi + 0.8), y = oI + 3.0, h = oh - 6;
-    L.rect(root, mm(x), mm(y), mm(fwi), mm(h * 0.55), { fill: L.linearGradient(root, [[0, '#aab8d6'], [1, '#d6def0']], 90) });
-    L.rect(root, mm(x), mm(y + h * 0.55), mm(fwi), mm(h * 0.45), { fill: '#56614f' });
-    const dx = x + fwi * [0.62, 0.38, 0.7][k], dy = y + h * [0.45, 0.3, 0.6][k];
-    L.line(root, [mm(dx - 1.1), mm(dy)], [mm(dx + 1.1), mm(dy)], { stroke: '#222', width: 0.9 });
-    L.circle(root, mm(dx), mm(dy + 0.35), 0.9, { fill: '#e2652c' });
-  }
+  for (let k = 0; k < 16; k++) for (const yh of [oI + 0.8, oI + oh - 1.7])
+    L.rect(root, mm(fsx + 1.2 + k * (fsw - 2.4) / 16), mm(yh), mm(1.3), mm(0.9), { r: 0.6, fill: '#d9dde0' });
+  const nfr = 3, fwi = (fsw - 4) / nfr, fhi = fwi * 360 / 640;
+  art.flights.forEach((fl, k) => {
+    const x = fsx + 1.2 + k * (fwi + 0.8), y = oI + (oh - fhi) / 2;
+    const t = tile(x, y, fwi, fhi, `/figure/art/flight${k}.jpg`, { px: [fl.w, fl.h], stroke: '#2a3034', sw: 0.3 });
+    const b = fl.box, sc = fwi / fl.w, pad = 0.35;
+    L.rect(t.g, mm(x + b[0] * sc - pad), mm(y + b[1] * sc - pad), mm((b[2] - b[0]) * sc + 2 * pad), mm((b[3] - b[1]) * sc + 2 * pad),
+      { fill: 'none', stroke: '#ffffff', width: 0.45, opacity: 0.9 });
+  });
   subs(xs[0] + fw / 2, oSub, ['non-val flights, same airframe, GT poses']);
 
   // reference views: crops of the reference set
@@ -158,14 +157,14 @@ export default async function draw(F, L) {
   L.dots(root, mm(vx0 + vW + 1.2), mm(vx0 + vW + 4.2), mm(vy + vw / 2));
   subs(vx0 + vW / 2 + 2, oSub, ['~200 crops, 2.5° cells']);
 
-  // Astra mesh: a step without an image
-  const mx = vx0 + vW + 7.6, mw = xs[3] - 4.5 - mx, my = oI + 1.5, mh = oh - 3;
+  // Astra mesh: Blender render of the mesh with Astra's own colours (render3d.py)
+  const sx = xs[3] + 3, sw = wAll - sx;
+  const mx = vx0 + vW + 7.2, mw = sx - 3.6 - mx, mr = Math.min(mw, 15);
   title(mx + mw / 2, oT, 'Astra mesh', K.model);
-  L.rect(root, mm(mx), mm(my), mm(mw), mm(mh), { r: mm(1.6), fill: '#EFE7F6', stroke: K.model, width: 0.6 });
-  L.text(root, mm(mx + mw / 2), mm(my + mh / 2), 'coloured\nmesh', { size: 6.2, anchor: 'middle', valign: 'middle', color: K.model });
+  L.image(root, '/figure/art/mesh.png', mm(mx + (mw - mr) / 2), mm(oI + (oh - mr) / 2 + 0.3), mm(mr), { h: mm(mr), pxw: 1024, pxh: 1024 });
+  subs(mx + mw / 2, oSub, ['coloured mesh']);
 
   // splat model: three renders of the fitted splats
-  const sx = xs[3] - 1, sw = wAll - sx;
   title(sx + sw / 2, oT, 'Splat model', K.model);
   const rw = 15.5;
   [0, 1, 2].forEach((k) => L.image(root, `/figure/art/model${k}.png`, mm(sx + k * (sw - rw) / 2), mm(oI + (oh - rw) / 2 + 0.3), mm(rw), { h: mm(rw), pxw: 512, pxh: 512 }));
@@ -174,8 +173,8 @@ export default async function draw(F, L) {
   // offline arrows and the model into render-and-compare
   const yo = oI + oh / 2;
   arrow([fsx + fsw + 0.9, yo], [vx0 - 0.9, yo]);
-  arrow([vx0 + vW + 5, yo], [mx - 0.9, yo]);
-  arrow([mx + mw + 0.9, yo], [sx + 0.6, yo]);
+  arrow([vx0 + vW + 5, yo], [mx - 0.4, yo]);
+  arrow([mx + mw + 0.4, yo], [sx + 0.4, yo]);
   arrow([cx(3), oSub + 1.2], [cx(3), yT - 3], { stroke: K.model });
   L.text(root, mm(cx(3) + 1.3), mm((oSub + yT) / 2), '3D model', { size: 6.2, color: K.model, italic: true, valign: 'middle' });
 }

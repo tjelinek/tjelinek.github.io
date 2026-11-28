@@ -16,3 +16,10 @@ economy 4 (sub-labels are the original's detail lines, kept on purpose), craft 4
 
 Fixed during the pass: YOLO title crowding the mask sub-label (moved down); mask/render key cramped (split to the
 two corners); pose axes low contrast on the dark crop (white under-stroke); image ppi (real pixel sizes passed).
+
+## Revision 2
+Reference flights now show real frames of three reference flights (none a validation flight), with the labelled box;
+the Astra mesh node shows the rendered mesh. First mesh render was upside down (object +y is up in the splat views,
+not -y); fixed and checked against a numpy projection. The splat renders moved 4 mm right to make room (forced).
+revdiff: changes only inside the two requested regions; the faint red outlines elsewhere are JPEG/resampling of the
+published "before" image, not edits.
