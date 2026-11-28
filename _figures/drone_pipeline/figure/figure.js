@@ -46,7 +46,7 @@ export default async function draw(F, L) {
     L.text(root, mm(cx), mm(y + i * 2.7), t, { size: 6.2, anchor: o.anchor ?? 'middle', color: K.sub }));
   const px = (x, y, w, n = 512) => (p) => [mm(x + p[0] / n * w), mm(y + p[1] / n * w)];   // 512 px view -> pt
   const poly = (g, pts, st) => L.path(g, 'M' + pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' L') + ' Z', st);
-  const arrow = (a, b, o = {}) => L.arrow(root, a.map(mm), b.map(mm), { stroke: K.arrow, width: 0.8, head: 3.4, ...o,
+  const arrow = (a, b, o = {}) => L.arrow(root, a.map(mm), b.map(mm), { stroke: K.arrow, width: 1.7, head: 5.2, ...o,
     via: o.via?.map((p) => p.map(mm)), radius: mm(1.6) });
 
   // ---- online lane ----------------------------------------------------------------------------------------
@@ -124,11 +124,11 @@ export default async function draw(F, L) {
   subs(yx + yw + 2, yy + yw / 2 - 0.4, ['box + rotation seed,', 'while lost and before', 'each search'], { anchor: 'start' });
   const ymid = yy + 0.4 + yw / 2, yBot = ySub + 2 * 2.7 + 1.3;
   arrow([cx(0, fw), yBot], [yx - g, ymid + 3], { via: [[cx(0, fw), ymid + 3]] });
-  arrow([yx - g - 0.2, ymid - 3.5], [cx(1), yBot], { via: [[cx(1), ymid - 3.5]], stroke: K.pose, dash: '2 1.2',
+  arrow([yx - g - 0.2, ymid - 3.5], [cx(1), yBot], { via: [[cx(1), ymid - 3.5]], stroke: K.pose, dash: '2.6 1.6',
     label: undefined });
   L.text(root, mm(cx(1) + 1.2), mm(ymid - 5), 'box when lost', { size: 6.2, color: K.pose, italic: true });
   const xr = cx(3);
-  arrow([yx + yw / 2, yy + 0.4 + yw + 0.9], [xr, yBot], { via: [[yx + yw / 2, yy + yw + 4.2], [xr, yy + yw + 4.2]], stroke: K.pose, dash: '2 1.2' });
+  arrow([yx + yw / 2, yy + 0.4 + yw + 0.9], [xr, yBot], { via: [[yx + yw / 2, yy + yw + 4.2], [xr, yy + yw + 4.2]], stroke: K.pose, dash: '2.6 1.6' });
   L.text(root, mm(xr + 1.2), mm(yy + yw + 3.2), 'search seed', { size: 6.2, color: K.pose, italic: true });
 
   // ---- offline lane ---------------------------------------------------------------------------------------
