@@ -119,31 +119,6 @@ The CPU budget of the end-to-end tracker is 8 ms for the crop, 4 ms for the mask
 
 **Occlusion.** The validation flights contain no real occluder, so we hide the leader for 0.25 to 2 s every 10 s by greying all or the left half of the view. On the GT-box variant of the tracker the motion filter cuts the time spent over 30° from 54 to 9 s without an occluder, from 56 to 12 s when fully hidden, and from 82 to 48 s when half hidden. The occlusion posterior $$\pi(O) > 0.5$$ detects 84% of fully hidden frames at 2.3% false alarms in the open, but only 39% of half-hidden ones. It removes failures and costs about a degree of median on flights where the tracker was already fine, so it stays optional.
 
-**What did not work.** Each line was a full validation run.
-
-| Approach | Result | Why |
-|---|---|---|
-| KV-Tracker (π³-based model-free tracker) | worse than holding the orientation fixed | π³ cannot register masked drone crops, even posed ones: relative rotations 46 to 88° off |
-| OnePose++ [\[6\]](#ref-6), official code | 20.8° median | sparse matches on a textureless, thin frame |
-| HAT [\[7\]](#ref-7), our implementation | 16.9 to 17.3° | its single-frame hypotheses are 9 to 22° off; DROID-SLAM [\[8\]](#ref-8) adds nothing over a constant-attitude prior |
-| Silhouette-only tracking on a mesh, gravity-grid init | 92° | silhouettes do not fix the yaw of a quadrotor |
-| 3D Gaussian Splatting model [\[9\]](#ref-9) instead of isotropic splats | 4.6 / 11.9° vs 4.7 / 9.6° | no gain at 3.7 times the time |
-| A sparser segmenter (SAM on frame 0 only, or every 30th frame) | 47.9° and 12.6° | the self-rendered mask never corrects drift |
-
-The pattern: methods that rely on appearance matching (KV-Tracker, OnePose++) fail on a thin, dark airframe, and methods that rely on the silhouette alone cannot tell the yaw. The combination that works pairs a detector trained for this airframe, which is never far off but is never precise (8.4°), with a dense silhouette refinement, which is precise once near the right pose.
-
-## 4. Limitations
-
-- **Single target, known airframe.** The model is rebuilt per airframe from flights with ground truth; a new drone needs a few hundred posed views first.
-- **The 2024 airframe** (camp_fall_1, 40% of it beyond 10 m) stays at about 10° on every variant: its model comes from a single flight, and the leader is small at that range.
-- **Quarter-turn failures.** On a non-validation flight with a 29 s video hole followed by the leader spinning at 35°/s, tracker and detector both come back a quarter turn off (22.7° median offline).
-- **Validation was looked at repeatedly**, and three structural fixes to the motion filter came from failures on it, so these numbers are not an unbiased test. No test split is frozen yet.
-- **Occlusion is synthetic.** A greyed crop is not a second drone or a tree.
-
-## 5. Next
-
-Tracking from the follower's own RealSense camera onboard (capture is already in place at 30 fps), taking the reference heading from the tracker's own last good pose to survive spins, and a real occlusion test.
-
 ---
 
 **References**
@@ -152,8 +127,4 @@ Tracking from the follower's own RealSense camera onboard (capture is already in
 <a id="ref-2"></a>[2] N. Carion, L. Gustafson, Y.-T. Hu, et al. *SAM 3: Segment Anything with Concepts.* arXiv, 2025.<br>
 <a id="ref-3"></a>[3] YOLOv5-6D-Pose: 9-keypoint 6D pose with PnP on a YOLOv5 backbone. [github.com/cviviers/YOLOv5-6D-Pose](https://github.com/cviviers/YOLOv5-6D-Pose).<br>
 <a id="ref-4"></a>[4] D. Mellinger, V. Kumar. *Minimum Snap Trajectory Generation and Control for Quadrotors.* ICRA, 2011.<br>
-<a id="ref-5"></a>[5] R. A. Singer. *Estimating Optimal Tracking Filter Performance for Manned Maneuvering Targets.* IEEE Transactions on Aerospace and Electronic Systems, 1970.<br>
-<a id="ref-6"></a>[6] X. He, J. Sun, Y. Wang, et al. *OnePose++: Keypoint-Free One-Shot Object Pose Estimation without CAD Models.* NeurIPS, 2022.<br>
-<a id="ref-7"></a>[7] Lopo, Dehban, Ventura. *HAT: Hypothesis-Anchored Tracking for Video Monocular Spacecraft Pose Estimation.* [arXiv:2609.21597](https://arxiv.org/abs/2609.21597), 2026.<br>
-<a id="ref-8"></a>[8] Z. Teed, J. Deng. *DROID-SLAM: Deep Visual SLAM for Monocular, Stereo, and RGB-D Cameras.* NeurIPS, 2021.<br>
-<a id="ref-9"></a>[9] B. Kerbl, G. Kopanas, T. Leimkühler, G. Drettakis. *3D Gaussian Splatting for Real-Time Radiance Field Rendering.* ACM Transactions on Graphics (SIGGRAPH), 2023.
+<a id="ref-5"></a>[5] R. A. Singer. *Estimating Optimal Tracking Filter Performance for Manned Maneuvering Targets.* IEEE Transactions on Aerospace and Electronic Systems, 1970.
