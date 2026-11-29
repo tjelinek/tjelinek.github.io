@@ -99,8 +99,7 @@ def draw(i):
     d.text((RX + RW, PY - 46), f'{err[i]:.1f}°', font=font('SemiBold', 26), fill=POSE, anchor='ra')
     for g in (0, 10, 20):
         d.text((RX + RW + 6, y(g)), f'{g}°', font=font('Regular', 15), fill=SUB, anchor='lm')
-    d.text((RX, PY + PH + 30), f'CPU only, on the drone computer:', font=font('Regular', 20), fill=SUB)
-    d.text((RX, PY + PH + 58), f'{lat[i]:.0f} ms latency', font=font('SemiBold', 22), fill=FG)
+    d.text((RX, PY + PH + 34), f'{lat[i]:.0f} ms latency', font=font('SemiBold', 22), fill=FG)
     return np.asarray(im)
 
 OUT.mkdir(parents=True, exist_ok=True); VID.parent.mkdir(exist_ok=True)
