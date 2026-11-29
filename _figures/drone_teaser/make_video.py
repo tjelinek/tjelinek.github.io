@@ -4,7 +4,8 @@ rendered at the tracked pose and its axes; right: the follower drone's camera fr
 error against the ground truth so far. Writes the poster frame assets/videos/drone_teaser.jpg (in git) and the video
 _figures/drone_teaser/out/teaser.mp4 (git-ignored), which it uploads to the Hugging Face dataset repo HF_REPO as
 HF_PATH; the page plays it from there (needs a write token: hf auth login).
-Run from anywhere with the dronetracking env: python _figures/drone_teaser/make_video.py"""
+Run from anywhere with the dronetracking env: python _figures/drone_teaser/make_video.py [FLIGHT A B NAME]; a NAME other
+than teaser is a preview: drone-tracking/NAME.mp4 on Hugging Face, its poster in out/, the page untouched."""
 import subprocess, sys
 from pathlib import Path
 import cv2, numpy as np, pandas as pd, torch
@@ -16,13 +17,14 @@ from onboarding.drone_models import DroneModel
 from utils.splat_renderer import render
 from utils.virtual_camera import render_virtual_view, rescale_intrinsics
 
-FLIGHT, A, B = 'camp_fall_16', 27, 351
+FLIGHT, A, B, NAME = (sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]) if len(sys.argv) > 1 else ('camp_fall_16', 27, 351, 'teaser')
 RUN = DT / 'downloads/laptop_cpu/results/rendercmp_cpu_e2e_seedveto_live_nuc/tilt' / FLIGHT
 REF = DT / 'downloads/laptop_cpu/results/rendercmp_astra_refine_sam3_headinggt/reference/mrs2025'
 SITE = Path(__file__).resolve().parents[2]
 OUT = SITE / 'assets/videos'
-VID = Path(__file__).resolve().parent / 'out/teaser.mp4'
-HF_REPO, HF_PATH = 'tjelinek/project-pages', 'drone-tracking/teaser.mp4'
+VID = Path(__file__).resolve().parent / f'out/{NAME}.mp4'
+POSTER = OUT / 'drone_teaser.jpg' if NAME == 'teaser' else VID.with_suffix('.jpg')
+HF_REPO, HF_PATH = 'tjelinek/project-pages', f'drone-tracking/{NAME}.mp4'
 W, H, C, RH = 1280, 720, 720, 512                  # video size, crop panel side, model render size
 BG, FG, SUB = (17, 20, 24), (235, 238, 241), (150, 160, 168)
 CROP_BLUE, POSE, YMAX = (47, 109, 181), (196, 98, 45), 20.0
@@ -110,7 +112,7 @@ proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 for i in range(A, B):
     fr = draw(i)
     if i == A + 60:
-        Image.fromarray(fr).save(OUT / 'drone_teaser.jpg', quality=88)
+        Image.fromarray(fr).save(POSTER, quality=88)
     proc.stdin.write(fr.tobytes())
 proc.stdin.close(); assert proc.wait() == 0
 from huggingface_hub import HfApi

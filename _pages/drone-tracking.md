@@ -12,8 +12,8 @@ affiliation: "Czech Technical University in Prague"
 note: "Flights and the YOLOv5-6D weights come from the Multi-Robot Systems group, CTU in Prague."
 teaser: "/assets/videos/drone_teaser.jpg"
 teaser_video: "https://huggingface.co/datasets/tjelinek/project-pages/resolve/main/drone-tracking/teaser.mp4"
-teaser_caption: "<b>Figure 1.</b> The tracker running live on the follower drone's onboard computer (CPU
-  only).
+teaser_caption: "<b>Figure 1.</b> The tracker running live on the follower drone's onboard computer, an
+  ASUS NUC14RVK with an Intel Core Ultra 7 155H processor and 16 GB of DDR5 RAM, using only the CPU.
   Left: the tracker's crop with the drone model drawn at the tracked pose (outline) and its axes.
   Right: the follower drone's camera frame with the crop footprint (blue), and the rotation error against
   the ground truth (median 2.4°, at most 9.8° in this clip; results over all validation flights are
