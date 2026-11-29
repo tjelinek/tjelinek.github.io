@@ -10,8 +10,9 @@ byline:
     url: "https://tjelinek.github.io/"
 affiliation: "Czech Technical University in Prague"
 note: "Flights and the YOLOv5-6D weights come from the Multi-Robot Systems group, CTU in Prague."
-teaser: "/assets/images/projects/drone_context.jpg"
-teaser_caption: "<b>Figure 1.</b> A frame from the follower's camera (validation flight camp_fall_20). The leader, boxed, fills a few percent of the image, is often cut by the image border, and is seen against sky, forest and grass within one flight."
+teaser: "/assets/videos/drone_teaser.jpg"
+teaser_video: "/assets/videos/drone_teaser.mp4"
+teaser_caption: "<b>Figure 1.</b> The tracker running live on the follower's onboard computer (CPU only), in real time, on 11 s of validation flight camp_fall_16, a stretch where it works well. Left: the tracker's crop with the drone model drawn at the tracked pose (outline) and its axes. Right: the follower's camera frame with the crop footprint (blue), and the rotation error against the ground truth (median 2.4°, at most 9.8° in this clip; results over all validation flights are in Section 3)."
 excerpt: "Tracking the full 6-DoF pose of one quadrotor from a camera on another, in the wild, with a drone model rebuilt from past flights and a render-and-compare tracker that runs in real time on a laptop CPU."
 ---
 ## Abstract
