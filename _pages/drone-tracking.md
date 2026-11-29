@@ -11,7 +11,7 @@ byline:
 affiliation: "Czech Technical University in Prague"
 note: "Flights and the YOLOv5-6D weights come from the Multi-Robot Systems group, CTU in Prague."
 teaser: "/assets/videos/drone_teaser.jpg"
-teaser_video: "/assets/videos/drone_teaser.mp4"
+teaser_video: "https://huggingface.co/datasets/tjelinek/project-pages/resolve/main/drone-tracking/teaser.mp4"
 teaser_caption: "<b>Figure 1.</b> The tracker running live on the follower drone's onboard computer (CPU
   only).
   Left: the tracker's crop with the drone model drawn at the tracked pose (outline) and its axes.

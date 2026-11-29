@@ -1,7 +1,9 @@
 """Teaser video for the drone-tracking page: the live CPU tracker on the MRS NUC (run rendercmp_cpu_e2e_seedveto_live_nuc,
 every frame processed) on validation flight camp_fall_16, frames A..B. Left: the tracker's crop with the splat model
 rendered at the tracked pose and its axes; right: the follower drone's camera frame with the crop footprint, and the rotation
-error against the ground truth so far. Writes assets/videos/drone_teaser.mp4 and the poster frame drone_teaser.jpg.
+error against the ground truth so far. Writes the poster frame assets/videos/drone_teaser.jpg (in git) and the video
+_figures/drone_teaser/out/teaser.mp4 (git-ignored), which it uploads to the Hugging Face dataset repo HF_REPO as
+HF_PATH; the page plays it from there (needs a write token: hf auth login).
 Run from anywhere with the dronetracking env: python _figures/drone_teaser/make_video.py"""
 import subprocess, sys
 from pathlib import Path
@@ -19,6 +21,8 @@ RUN = DT / 'downloads/laptop_cpu/results/rendercmp_cpu_e2e_seedveto_live_nuc/til
 REF = DT / 'downloads/laptop_cpu/results/rendercmp_astra_refine_sam3_headinggt/reference/mrs2025'
 SITE = Path(__file__).resolve().parents[2]
 OUT = SITE / 'assets/videos'
+VID = Path(__file__).resolve().parent / 'out/teaser.mp4'
+HF_REPO, HF_PATH = 'tjelinek/project-pages', 'drone-tracking/teaser.mp4'
 W, H, C, RH = 1280, 720, 720, 512                  # video size, crop panel side, model render size
 BG, FG, SUB = (17, 20, 24), (235, 238, 241), (150, 160, 168)
 CROP_BLUE, POSE, YMAX = (47, 109, 181), (196, 98, 45), 20.0
@@ -99,10 +103,10 @@ def draw(i):
     d.text((RX, PY + PH + 58), f'{lat[i]:.0f} ms latency', font=font('SemiBold', 22), fill=FG)
     return np.asarray(im)
 
-OUT.mkdir(parents=True, exist_ok=True)
+OUT.mkdir(parents=True, exist_ok=True); VID.parent.mkdir(exist_ok=True)
 cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', f'{fps:.3f}',
        '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-       str(OUT / 'drone_teaser.mp4')]
+       str(VID)]
 proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 for i in range(A, B):
     fr = draw(i)
@@ -110,4 +114,7 @@ for i in range(A, B):
         Image.fromarray(fr).save(OUT / 'drone_teaser.jpg', quality=88)
     proc.stdin.write(fr.tobytes())
 proc.stdin.close(); assert proc.wait() == 0
-print('wrote', OUT / 'drone_teaser.mp4')
+from huggingface_hub import HfApi
+HfApi().upload_file(path_or_fileobj=str(VID), path_in_repo=HF_PATH, repo_id=HF_REPO, repo_type='dataset',
+                     commit_message=f'{FLIGHT} frames {A}-{B}')
+print('uploaded', VID, f'to https://huggingface.co/datasets/{HF_REPO}/resolve/main/{HF_PATH}')
