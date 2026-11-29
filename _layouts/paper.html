@@ -2,7 +2,7 @@
 {% comment %}
 Standalone research page in the OMa / Academic Project Page Template look (Bulma, assets/paper/ copied from
 the oma repo's gh-pages), without the site masthead or author sidebar. Front matter: title, subtitle, venue,
-byline [{name, url}], affiliation, note, links [{label, url, icon}], teaser (image; the poster frame when teaser_video is set), teaser_video (mp4,
+byline [{name, url}], affiliation, note, links [{label, url, icon}], teaser (image; the poster frame when teaser_video is set), teaser_video (mp4 with controls,
 muted autoplay loop), teaser_caption, excerpt, mathjax,
 bibtex. Each `## ` heading of the body starts its own full-width section, alternating white and light.
 {% endcomment %}
@@ -83,7 +83,7 @@ bibtex. Each `## ` heading of the body starts its own full-width section, altern
   <section class="hero teaser">
     <div class="container is-max-desktop">
       <div class="hero-body">
-        {% if page.teaser_video %}<video src="{{ page.teaser_video | relative_url }}" poster="{{ page.teaser | relative_url }}" autoplay muted loop playsinline style="width:100%;border-radius:10px;display:block;" aria-label="{{ page.teaser_caption | strip_html | escape_once }}"></video>
+        {% if page.teaser_video %}<video src="{{ page.teaser_video | relative_url }}" poster="{{ page.teaser | relative_url }}" controls autoplay muted loop playsinline preload="auto" style="width:100%;border-radius:10px;display:block;" aria-label="{{ page.teaser_caption | strip_html | escape_once }}"></video>
         {% else %}<img src="{{ page.teaser | relative_url }}" alt="{{ page.teaser_caption | strip_html | escape_once }}" style="width:100%;border-radius:10px;">{% endif %}
         {% if page.teaser_caption %}<h2 class="subtitle has-text-centered" style="margin-top:1rem;">{{ page.teaser_caption }}</h2>{% endif %}
       </div>
