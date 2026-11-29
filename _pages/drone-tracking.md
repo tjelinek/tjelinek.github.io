@@ -75,14 +75,21 @@ ground-truth position is off by 0.2 to 0.7 m.
 <figure>
   {% include figures/drone_pipeline.svg %}
   <figcaption><b>Figure 2.</b> The pipeline, illustrated on frame 180 of validation flight
-    camp_fall_20. Offline, once per drone: crops of the drone from non-validation flights with
-    ground-truth poses (frames of camp_fall_13, 18 and 23 shown, labelled box in white) become a
-    coloured mesh, built by the Astra agent and shown rendered, and then a splat model. Online,
-    every frame: a crop placed by the last pose (blue footprint in the input frame) is segmented by
-    a distilled U-Net, and render-and-compare aligns the model's silhouette (outline) to the mask
-    (green). The output is the tracked drone's 6-DoF pose, shown as the model rendered over the crop with
-    its axes. YOLOv5-6D supplies the crop box when the tracker is lost and a rotation seed before
-    each periodic search.</figcaption>
+    camp_fall_20. Offline, once per drone: from past, non-validation flights with ground-truth poses
+    (frames of camp_fall_13, 18 and 23 shown, labelled box in white), about 200 crops of the drone
+    are selected over viewing directions (four shown). An AI coding agent (GPT-6 Astra, driving
+    Blender) builds a coloured mesh from them, shown rendered; it is converted to about 5.5k Gaussian
+    splats (round, semi-transparent blobs) refitted to the crops' masks. Online, every frame: a
+    128 × 128 px virtual-camera crop is aimed where the previous frame's pose puts the drone (blue
+    footprint in the input frame); a small U-Net, trained to reproduce the masks of the large
+    segmentation model SAM 3.1, segments it (green); render-and-compare moves the pose until the
+    splat model's rendered outline (orange) fits the mask. A wider search over starting rotations runs at
+    startup, every 30 frames and when the fit is poor, and replaces the pose only if it fits better.
+    The output is the tracked drone's 6-DoF pose (rotation and translation in the observing drone's
+    camera), shown as the model rendered over the crop with its axes. The YOLOv5-6D keypoint
+    detector predicts the image positions of the eight corners and the centre of a 3D box around the drone
+    (yellow), and PnP (Perspective-n-Point) estimates a rotation from these 2D-3D correspondences; it supplies the crop box when the tracker
+    is lost and the starting rotation of each search (dashed).</figcaption>
 </figure>
 
 ### 2.1 A drone model from past flights
