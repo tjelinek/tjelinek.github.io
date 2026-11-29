@@ -58,7 +58,7 @@ export default async function draw(F, L) {
   const fpt = art.frame.footprint.map((p) => [mm(xs[0] + p[0] / 1400 * fw), mm(fy + p[1] / 788 * fh)]);
   poly(tf.g, fpt, { fill: K.crop, fillOpacity: 0.12, stroke: K.crop, width: 0.9 });
   tf.frame();
-  subs(cx(0, fw), ySub, ['follower camera,', 'no box given']);
+  subs(cx(0, fw), ySub, ["follower drone's camera,", 'no box given']);
 
   // b. look-at crop, zoom lines from the footprint
   const cy0 = tileTop(s);
@@ -100,7 +100,7 @@ export default async function draw(F, L) {
     L.arrow(to.g, o, tip, { stroke: col, width: 1.1, head: 3.2 });
   }
   to.frame();
-  subs(cx(4, so), ySub, ['rotation and', 'translation in the', 'follower camera']);
+  subs(cx(4, so), ySub, ['rotation and translation', "in the follower drone's", 'camera']);
 
   // online flow arrows (tile edge to tile edge, on the row axis)
   const yA = yI + hRow / 2, g = 0.9;

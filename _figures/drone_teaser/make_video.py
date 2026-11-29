@@ -1,6 +1,6 @@
 """Teaser video for the drone-tracking page: the live CPU tracker on the MRS NUC (run rendercmp_cpu_e2e_seedveto_live_nuc,
 every frame processed) on validation flight camp_fall_16, frames A..B. Left: the tracker's crop with the splat model
-rendered at the tracked pose and its axes; right: the follower camera frame with the crop footprint, and the rotation
+rendered at the tracked pose and its axes; right: the follower drone's camera frame with the crop footprint, and the rotation
 error against the ground truth so far. Writes assets/videos/drone_teaser.mp4 and the poster frame drone_teaser.jpg.
 Run from anywhere with the dronetracking env: python _figures/drone_teaser/make_video.py"""
 import subprocess, sys
@@ -89,16 +89,14 @@ def draw(i):
         cv2.polylines(f, [np.round(pts * 16).astype(np.int32)], False, POSE, 2, cv2.LINE_AA, shift=4)
     cv2.circle(f, tuple(np.round(pts[-1] * 16).astype(int)), 5 * 16, POSE, -1, cv2.LINE_AA, shift=4)
     im = Image.fromarray(f); d = ImageDraw.Draw(im)
-    d.text((24, 22), 'Tracker crop', font=font('SemiBold', 26), fill=FG, stroke_width=3, stroke_fill=(0, 0, 0))
-    d.text((24, H - 50), 'splat model at the tracked pose', font=font('Regular', 20), fill=FG, stroke_width=3, stroke_fill=(0, 0, 0))
-    d.text((RX, 26), 'Follower camera', font=font('SemiBold', 26), fill=FG)
+    d.text((RX, 26), "Follower drone's camera", font=font('SemiBold', 26), fill=FG)
     d.text((RX, FY + fh_ + 14), f'validation flight, {(i - A) / fps:4.1f} s', font=font('Regular', 19), fill=SUB)
     d.text((RX, PY - 44), 'Rotation error', font=font('SemiBold', 22), fill=FG)
     d.text((RX + RW, PY - 46), f'{err[i]:.1f}°', font=font('SemiBold', 26), fill=POSE, anchor='ra')
     for g in (0, 10, 20):
         d.text((RX + RW + 6, y(g)), f'{g}°', font=font('Regular', 15), fill=SUB, anchor='lm')
     d.text((RX, PY + PH + 30), f'CPU only, on the drone computer:', font=font('Regular', 20), fill=SUB)
-    d.text((RX, PY + PH + 58), f'every frame, {lat[i]:.0f} ms latency', font=font('SemiBold', 22), fill=FG)
+    d.text((RX, PY + PH + 58), f'{lat[i]:.0f} ms latency', font=font('SemiBold', 22), fill=FG)
     return np.asarray(im)
 
 OUT.mkdir(parents=True, exist_ok=True)
