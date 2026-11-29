@@ -7,7 +7,7 @@
 - **Format:** web page figure, drawn at 183 mm (journal sizes), shown about 1000 px wide.
 - **Reader:** a visitor of the project page who has read the abstract, a computer-vision researcher or a robotics engineer.
 - **Takeaway:** each frame, a crop placed by the last pose is segmented and a splat model built offline from earlier
-  flights is aligned to the mask, giving the neighbouring drone's 6-DoF pose; YOLOv5-6D only re-seeds it.
+  flights is aligned to the mask, giving the tracked drone's 6-DoF pose; YOLOv5-6D only re-seeds it.
 - **Key ideas:**
   1. "visual illustration of the input and output" (user): the input is a wide camera frame where the drone is small;
      the output is the 6-DoF pose of the drone.

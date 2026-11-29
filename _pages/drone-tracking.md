@@ -24,9 +24,9 @@ excerpt: "Tracking the full 6-DoF pose of one quadrotor from a camera on another
 ---
 ## Abstract
 
-In a drone swarm, each drone must know where its neighbours are *and how they are oriented*: a
-neighbouring drone's attitude reveals its thrust direction, hence its acceleration, long before its
-position changes. We track the full pose of a neighbouring drone (rotation and translation in the
+In a drone swarm, each drone must know where the other drones are *and how they are oriented*: a
+drone's attitude reveals its thrust direction, hence its acceleration, long before its
+position changes. We estimate the full pose of the tracked drone (rotation and translation in the
 observing drone's camera) from monocular video recorded outdoors, with no CAD model of the drone, no
 ground-truth 2D box and no GPU. A splat model of the
 airframe is rebuilt from a few hundred views of earlier flights; at run time a look-at crop placed
@@ -41,21 +41,21 @@ to 18 ms latency.
 ## 1. Problem
 
 Let $$I_t$$ be the image of the observing drone's camera at time $$t$$, with intrinsics $$K$$. The
-unknown is the neighbouring drone's pose $$T_t = (R_t, \mathbf{t}_t) \in SE(3)$$, object to camera. The tracker is
+unknown is the tracked drone's pose $$T_t = (R_t, \mathbf{t}_t) \in SE(3)$$, object to camera. The tracker is
 causal: $$T_t$$ may depend only on $$I_1, \dots, I_t$$.
 
 Three properties make this harder than tabletop object tracking. **No model:** no CAD model of
 either airframe exists, and the airframes are hand built and change between seasons. **No texture to
 speak of:** a quadrotor is a thin, dark, near-symmetric frame of arms, legs and propeller discs; at
 a 90° or 180° yaw error its silhouette is almost the same. **In the wild:** both drones move, the
-neighbouring drone spans 3 to over 10 m, it is regularly truncated by the image border, and frames are dropped
+tracked drone spans 3 to over 10 m, it is regularly truncated by the image border, and frames are dropped
 (one validation flight has a 14 s hole).
 
 **Data.** The MRS tilt recordings: outdoor flights of two drones, one observing the other, over two
 seasons and two airframes (2024, RTK positioning; 2025, standard GNSS). Ground truth combines the
-observed drone's GNSS/RTK position and IMU attitude with the observing drone's own state, projected
+tracked drone's GNSS/RTK position and IMU attitude with the observing drone's own state, projected
 into the observing drone's camera with a heading-only camera correction fitted per flight to the
-observed drone's image position (a full 3-DoF
+tracked drone's image position (a full 3-DoF
 correction tilted the ground-truth attitude by 6 to 12° on the close 2025 flights, so it was
 dropped). Validation: five flights (camp_fall_1, 12, 16, 20, 24); the remaining flights are used
 only to build the drone models and to set constants.
@@ -80,7 +80,7 @@ ground-truth position is off by 0.2 to 0.7 m.
     coloured mesh, built by the Astra agent and shown rendered, and then a splat model. Online,
     every frame: a crop placed by the last pose (blue footprint in the input frame) is segmented by
     a distilled U-Net, and render-and-compare aligns the model's silhouette (outline) to the mask
-    (green). The output is the neighbouring drone's 6-DoF pose, shown as the model rendered over the crop with
+    (green). The output is the tracked drone's 6-DoF pose, shown as the model rendered over the crop with
     its axes. YOLOv5-6D supplies the crop box when the tracker is lost and a rotation seed before
     each periodic search.</figcaption>
 </figure>
@@ -89,8 +89,8 @@ ground-truth position is off by 0.2 to 0.7 m.
 
 From the non-validation flights of the same airframe we select about 200 reference crops with
 ground-truth poses, gated on box quality, sharpness and agreement with the ground truth, and spread
-over viewing directions by farthest-point sampling on 2.5° cells. (The observing drone sees its
-neighbour from a narrow cone: 719 good frames of two flights fall into only 28 cells of 5°.) A coloured mesh is
+over viewing directions by farthest-point sampling on 2.5° cells. (The observing drone sees the
+tracked drone from a narrow cone: 719 good frames of two flights fall into only 28 cells of 5°.) A coloured mesh is
 built from these views and converted into about 5.5k isotropic Gaussian splats $$\{\mathbf{x}_j, r_j, o_j, \mathbf{c}_j\}$$
 (position, radius, opacity, colour). Positions, radii, opacities and colours are then refitted
 jointly with a small per-view pose correction, against SAM 3.1 masks of the reference views.
@@ -159,7 +159,7 @@ and the refinement runs longer from there. The periodic search replaces the trac
 loss is lower by a margin. Seeding the search from YOLOv5-6D instead of a gravity-aligned grid of
 rotations lowered the mean of per-flight means from 25.7 to 9.6°, better on every flight.
 
-### 2.6 Optional: a motion filter for the neighbouring drone
+### 2.6 Optional: a motion filter for the tracked drone
 
 A quadrotor's attitude is constrained by its motion: by differential flatness its thrust axis is the
 direction of the specific force,

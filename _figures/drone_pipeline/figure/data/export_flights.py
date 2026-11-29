@@ -1,5 +1,5 @@
 """Reference-flight frames for the pipeline figure: one frame from each of three mrs2025 reference flights (never a
-validation flight), the observed drone fully inside the image and close, saved at 640 px with its labelled box in art.json."""
+validation flight), the tracked drone fully inside the image and close, saved at 640 px with its labelled box in art.json."""
 import sys, json
 from pathlib import Path
 import cv2, numpy as np
