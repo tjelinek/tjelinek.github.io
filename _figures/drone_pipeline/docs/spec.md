@@ -21,7 +21,7 @@ One panel, no letters (a web figure with one diagram).
 | online | Look-at crop | Look-at crop | square photo tile, blue frame; zoom lines from the footprint | fetch: crop.png |
 | online | U-Net mask | U-Net mask | square tile, green filled mask polygon on light grey | compute: A.crop.mask_contour |
 | online | Render-and-compare | Render-and-compare | square tile: crop greyed, green mask fill, vermillion render outline | crop.png + A contours |
-| online | 6-DoF leader pose (output) | 6-DoF leader pose | square tile: crop with splat render overlaid, RGB pose axes; bold border | crop.png + render.png + A.crop.axes |
+| online | 6-DoF pose (output) | 6-DoF pose | square tile: crop with splat render overlaid, RGB pose axes; bold border | crop.png + render.png + A.crop.axes |
 | side | YOLOv5-6D + PnP | YOLOv5-6D + PnP | small square tile: crop with 9 keypoints and box wireframe, warm accent | crop.png + A.crop.yolo |
 
 ## Relations

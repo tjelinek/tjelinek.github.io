@@ -17,7 +17,7 @@ A = figure/art/art.json + figure/data/export_art.py (stage images of one frame),
 | "Splat model" | P node |
 | "~5.5k splats, colours fitted to the views" | P node lines; W 2.1 "about 5.5k"; A model points 5536 |
 | "Frame (input)" | P node "Frame"; it is the pipeline input |
-| "follower camera, no box given" | P node lines |
+| "observing drone's camera, no box given" | P node lines |
 | "Look-at crop" | P node |
 | "placed by the last pose, 128 px" | P node lines |
 | "U-Net mask" | P node "U-Net masks" |
@@ -25,8 +25,8 @@ A = figure/art/art.json + figure/data/export_art.py (stage images of one frame),
 | "Render-and-compare" | P node |
 | "silhouette LM from the last pose" | P node lines |
 | "the last pose; search", "if IoU < 0.5, every 30th" | P node lines |
-| "6-DoF leader pose" | P node |
-| "rotation and translation in the camera" | W 1 "rotation and translation in the follower camera" |
+| "6-DoF pose" | P node |
+| "rotation and translation in the camera" | W 1 "rotation and translation in the observing drone's camera" |
 | "YOLOv5-6D + PnP" | P node |
 | "box + rotation seed,", "while lost and before", "each search" | P node lines |
 | "3D model" | P edge label |

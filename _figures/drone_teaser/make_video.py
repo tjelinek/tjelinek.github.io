@@ -1,6 +1,6 @@
 """Teaser video for the drone-tracking page: the live CPU tracker on the MRS NUC (run rendercmp_cpu_e2e_seedveto_live_nuc,
 every frame processed) on validation flight camp_fall_16, frames A..B. Left: the tracker's crop with the splat model
-rendered at the tracked pose and its axes; right: the follower drone's camera frame with the crop footprint, and the rotation
+rendered at the tracked pose and its axes; right: the observing drone's camera frame with the crop footprint, and the rotation
 error against the ground truth so far. Writes the poster frame assets/videos/drone_teaser.jpg (in git) and the video
 _figures/drone_teaser/out/teaser.mp4 (git-ignored), which it uploads to the Hugging Face dataset repo HF_REPO as
 HF_PATH; the page plays it from there (needs a write token: hf auth login).
@@ -95,7 +95,7 @@ def draw(i):
         cv2.polylines(f, [np.round(pts * 16).astype(np.int32)], False, POSE, 2, cv2.LINE_AA, shift=4)
     cv2.circle(f, tuple(np.round(pts[-1] * 16).astype(int)), 5 * 16, POSE, -1, cv2.LINE_AA, shift=4)
     im = Image.fromarray(f); d = ImageDraw.Draw(im)
-    d.text((RX, 26), "Follower drone's camera", font=font('SemiBold', 26), fill=FG)
+    d.text((RX, 26), "Observing drone's camera", font=font('SemiBold', 26), fill=FG)
     d.text((RX, FY + fh_ + 14), f'validation flight, {(i - A) / fps:4.1f} s', font=font('Regular', 19), fill=SUB)
     d.text((RX, PY - 44), 'Rotation error', font=font('SemiBold', 22), fill=FG)
     d.text((RX + RW, PY - 46), f'{err[i]:.1f}°', font=font('SemiBold', 26), fill=POSE, anchor='ra')
@@ -105,7 +105,7 @@ def draw(i):
     return np.asarray(im)
 
 OUT.mkdir(parents=True, exist_ok=True); VID.parent.mkdir(exist_ok=True)
-cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', f'{fps:.3f}',
+cmd = ['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', f'{fps:.3f}',
        '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
        str(VID)]
 proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
