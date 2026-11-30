@@ -1,16 +1,19 @@
-"""Teaser video for the drone-tracking page: the live CPU tracker on the MRS NUC (run rendercmp_cpu_e2e_seedveto_live_nuc,
-every frame processed) on validation flight camp_fall_16, frames A..B. Left: the tracker's crop with the splat model
-rendered at the tracked pose and its axes; right: the observing drone's camera frame with the crop footprint, and the rotation
+"""Teaser video for the drone-tracking page: the live CPU tracker on the MRS NUC (run
+rendercmp_cpu_e2e_seedveto_live_nuc; a frame dropped live keeps the last pose, as on the drone) on validation flight
+camp_fall_16, frames A..B. Left: the tracker's crop with the splat model rendered at the tracked pose and its axes;
+right: the observing drone's camera frame with the crop footprint, and the rotation
 error against the ground truth so far. Writes the poster frame assets/videos/drone_teaser.jpg (in git) and the video
 _figures/drone_teaser/out/teaser.mp4 (git-ignored), which it uploads to the Hugging Face dataset repo HF_REPO as
 HF_PATH; the page plays it from there (needs a write token: hf auth login).
-Run from anywhere with the dronetracking env: python _figures/drone_teaser/make_video.py [FLIGHT A B NAME]; a NAME other
-than teaser is a preview: drone-tracking/NAME.mp4 on Hugging Face, its poster in out/, the page untouched."""
-import subprocess, sys
+Run from anywhere with the dronetracking env: python _figures/drone_teaser/make_video.py [FLIGHT A B NAME]; a NAME
+other than teaser is a preview: drone-tracking/NAME.mp4 on Hugging Face, its poster in out/, the page untouched.
+Elsewhere (RCI) set DT_CODE, DT_DOWNLOADS (laptop_cpu/ results and tilt_dataset/), FONTS (Inter .otf) and FFMPEG."""
+import os, subprocess, sys
 from pathlib import Path
 import cv2, numpy as np, pandas as pd, torch
 from PIL import Image, ImageDraw, ImageFont
-DT = Path('/home/tom/Projects/DroneTracking')
+DT = Path(os.environ.get('DT_CODE', '/home/tom/Projects/DroneTracking'))       # code; data under DT_DOWNLOADS
+DL = Path(os.environ.get('DT_DOWNLOADS', DT / 'downloads'))
 sys.path.insert(0, str(DT))
 from data_providers.tilt_dataset import load_tilt_sequence
 from onboarding.drone_models import DroneModel
@@ -18,8 +21,8 @@ from utils.splat_renderer import render
 from utils.virtual_camera import render_virtual_view, rescale_intrinsics
 
 FLIGHT, A, B, NAME = (sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]) if len(sys.argv) > 1 else ('camp_fall_16', 27, 351, 'teaser')
-RUN = DT / 'downloads/laptop_cpu/results/rendercmp_cpu_e2e_seedveto_live_nuc/tilt' / FLIGHT
-REF = DT / 'downloads/laptop_cpu/results/rendercmp_astra_refine_sam3_headinggt/reference/mrs2025'
+RUN = DL / 'laptop_cpu/results/rendercmp_cpu_e2e_seedveto_live_nuc/tilt' / FLIGHT
+REF = DL / 'laptop_cpu/results/rendercmp_astra_refine_sam3_headinggt/reference/mrs2025'
 SITE = Path(__file__).resolve().parents[2]
 OUT = SITE / 'assets/videos'
 VID = Path(__file__).resolve().parent / f'out/{NAME}.mp4'
@@ -28,15 +31,18 @@ HF_REPO, HF_PATH = 'tjelinek/project-pages', f'drone-tracking/{NAME}.mp4'
 W, H, C, RH = 1280, 720, 720, 512                  # video size, crop panel side, model render size
 BG, FG, SUB = (17, 20, 24), (235, 238, 241), (150, 160, 168)
 CROP_BLUE, POSE, YMAX = (47, 109, 181), (196, 98, 45), 20.0
-font = lambda w, s: ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{w}.otf', s)
+font = lambda w, s: ImageFont.truetype(f"{os.environ.get('FONTS', '/usr/share/fonts/opentype/inter')}/Inter-{w}.otf", s)
 
 o = np.load(RUN / 'tracker_output.npz')
 st = pd.read_csv(RUN / 'tracking_frame_stats.csv')
-assert st.processed.values[A:B].all(), 'every frame of the window must be processed'
-seq = load_tilt_sequence(DT / 'downloads/tilt_dataset', FLIGHT, B)
+seq = load_tilt_sequence(DL / 'tilt_dataset', FLIGHT, B)
 model = DroneModel.load(REF / 'model.npz')
 t = lambda x: torch.as_tensor(np.asarray(x), dtype=torch.float32)
-err, lat = st.rot_err_processed.values, st.latency_ms.values
+done = st.processed.values[:B] == 1
+shown = np.where(done, np.arange(B), st.pose_shown_from.values[:B]).astype(int)   # pose on screen at each frame
+assert (shown[A:B] >= 0).all(), 'no pose to show yet'
+err = np.where(done, st.rot_err_processed.values[:B], st.rot_err_shown.values[:B])
+lat = st.latency_ms.ffill().values
 fps = (B - A - 1) / (st.released_s.values[B - 1] - st.released_s.values[A])
 print(f'{FLIGHT} {A}-{B}: median {np.median(err[A:B]):.1f} deg, max {err[A:B].max():.1f}, {fps:.1f} fps')
 
@@ -81,7 +87,7 @@ def crop_panel(i, img, T, R_v, K_v):
 
 def draw(i):
     img = cv2.cvtColor(cv2.imread(str(seq.image_paths[i])), cv2.COLOR_BGR2RGB)
-    T, R_v, K_v = o['T_vo'][i], o['R_v'][i], o['K_v'][i]
+    T, R_v, K_v = o['T_vo'][shown[i]], o['R_v'][shown[i]], o['K_v'][shown[i]]
     f = np.zeros((H, W, 3), np.uint8); f[:] = BG
     f[:, :C] = crop_panel(i, img, T, R_v, K_v)
     f[FY:FY + fh_, RX:RX + RW] = frame_panel(i, img, R_v, K_v)
@@ -105,7 +111,7 @@ def draw(i):
     return np.asarray(im)
 
 OUT.mkdir(parents=True, exist_ok=True); VID.parent.mkdir(exist_ok=True)
-cmd = ['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', f'{fps:.3f}',
+cmd = [os.environ.get('FFMPEG', 'ffmpeg'), '-nostdin', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', f'{fps:.3f}',
        '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
        str(VID)]
 proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
