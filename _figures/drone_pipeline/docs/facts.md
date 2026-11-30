@@ -28,10 +28,10 @@ A = figure/art/art.json + figure/data/export_art.py (stage images of one frame),
 | "6-DoF pose" | P node |
 | "rotation and translation in the camera" | W 1 "rotation and translation in the observing drone's camera" |
 | "YOLOv5-6D + PnP" | P node |
-| "box + rotation seed,", "while lost and before", "each search" | P node lines |
+| "box + rotation seed,", "while IoU < 0.5 and before", "each search" | P node lines |
 | "3D model" | P edge label |
 | "mask" | P edge label |
-| "box when lost" | P edge label |
+| "box at start and if IoU < 0.5" | P edge label |
 | "search seed" | P edge label |
 | "render" / "mask" legend in render-and-compare tile | A render_contour, mask_contour |
 | frame 180 of camp_fall_20, rotation error 2.0° | D tracking_frame_stats.csv row 180 (rot_err_abs 2.04) |

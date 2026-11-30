@@ -31,7 +31,7 @@ ground-truth 2D box and no GPU. A splat model of the
 airframe is rebuilt from a few hundred views of earlier flights; at run time a look-at crop placed
 by the previous pose is segmented by a 98k-parameter U-Net distilled from SAM 3.1, and a silhouette
 Levenberg-Marquardt refinement with an analytic Jacobian aligns the model to the mask. A keypoint
-detector, YOLOv5-6D, re-seeds the tracker when it is lost. On five validation flights the tracker
+detector, YOLOv5-6D, re-seeds the tracker when the model's outline and the mask stop overlapping (IoU below 0.5). On five validation flights the tracker
 reaches **4.1° median rotation error, 84% of frames within 15°, at 20 fps on a laptop CPU**, against 8.4°
 for the detector alone, and keeps up in real time on the observing drone's onboard computer with 15
 to 18 ms latency.
@@ -83,12 +83,12 @@ ground-truth position is off by 0.2 to 0.7 m.
     footprint in the input frame); a small U-Net, trained to reproduce the masks of the large
     segmentation model SAM 3.1, segments it (green); render-and-compare moves the pose until the
     splat model's rendered outline (orange) fits the mask. A wider search over starting rotations runs at
-    startup, every 30 frames and when the fit is poor, and replaces the pose only if it fits better.
+    startup, every 30 frames and whenever the IoU (intersection over union) of the rendered outline and the mask falls below 0.5, and replaces the pose only if it fits better.
     The output is the tracked drone's 6-DoF pose (rotation and translation in the observing drone's
     camera), shown as the model rendered over the crop with its axes. The YOLOv5-6D keypoint
     detector predicts the image positions of the eight corners and the centre of a 3D box around the drone
-    (yellow), and PnP (Perspective-n-Point) estimates a rotation from these 2D-3D correspondences; it supplies the crop box when the tracker
-    is lost and the starting rotation of each search (dashed).</figcaption>
+    (yellow), and PnP (Perspective-n-Point) estimates a rotation from these 2D-3D correspondences; it supplies the crop box at startup and
+    while the IoU stays below 0.5, and the starting rotation of each search (dashed).</figcaption>
 </figure>
 
 ### 2.1 A drone model from past flights
@@ -198,7 +198,7 @@ and of the share of frames within 15°. No method below is given the ground-trut
 
 The CPU budget of the end-to-end tracker is 8 ms for the crop, 4 ms for the mask, 25 ms for the
 refinement and 14 ms of YOLOv5-6D on average; a YOLO call itself takes about 215 ms, so it runs only
-while lost and before each search.
+while the IoU is below 0.5 and before each search.
 
 <figure>
   <img src="/assets/images/projects/drone_qualitative.jpg" alt="Four crops with the tracked and the ground-truth pose drawn as wireframes">

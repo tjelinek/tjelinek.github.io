@@ -36,7 +36,7 @@ One panel, no letters (a web figure with one diagram).
 | mask | render-and-compare | flow, "mask" | green arrow |
 | render-and-compare | output | flow | vermillion arrow |
 | frame | YOLO | side flow | grey elbow |
-| YOLO | crop | "box when lost" | warm dashed elbow |
+| YOLO | crop | "box at start and if IoU < 0.5" | warm dashed elbow |
 | YOLO | render-and-compare | "search seed" | warm dashed elbow |
 
 ## Conventions

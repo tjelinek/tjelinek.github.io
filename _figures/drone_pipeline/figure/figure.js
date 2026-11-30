@@ -87,7 +87,7 @@ export default async function draw(F, L) {
   tr.frame();
   L.text(root, mm(xs[3] + 1.4), mm(cy0 + s - 1.4), 'mask', { size: 5.5, weight: 'bold', color: K.seg, halo: true });
   L.text(root, mm(xs[3] + s - 1.4), mm(cy0 + s - 1.4), 'model outline', { size: 5.5, weight: 'bold', color: K.pose, halo: true, anchor: 'end' });
-  subs(cx(3), ySub, ['adjusts pose to fit mask;', 'searches rotations at start,', 'every 30 frames, on poor fit']);
+  subs(cx(3), ySub, ['adjusts pose to fit mask;', 'searches rotations at start,', 'every 30 frames, if IoU < 0.5']);
 
   // e. output: the splat model rendered at the tracked pose over the crop, with the pose axes
   const oy = tileTop(so);
@@ -126,7 +126,8 @@ export default async function draw(F, L) {
   arrow([cx(0, fw), yBot], [yx - g, ymid + 3], { via: [[cx(0, fw), ymid + 3]] });
   arrow([yx - g - 0.2, ymid - 3.5], [cx(1), yBot], { via: [[cx(1), ymid - 3.5]], stroke: K.pose, dash: '2.6 1.6',
     label: undefined });
-  L.text(root, mm(cx(1) + 1.2), mm(ymid - 5), 'crop box when lost', { size: 6.2, color: K.pose, italic: true });
+  L.text(root, mm(cx(1) + 1.2), mm(ymid - 7.6), 'crop box at start,', { size: 6.2, color: K.pose, italic: true });
+  L.text(root, mm(cx(1) + 1.2), mm(ymid - 5), 'and if IoU < 0.5', { size: 6.2, color: K.pose, italic: true });
   const xr = cx(3);
   arrow([yx + yw / 2, yy + 0.4 + yw + 0.9], [xr, yBot], { via: [[yx + yw / 2, yy + yw + 4.2], [xr, yy + yw + 4.2]], stroke: K.pose, dash: '2.6 1.6' });
   L.text(root, mm(xr + 1.2), mm(yy + yw + 3.2), 'starting rotation for the search', { size: 6.2, color: K.pose, italic: true });
