@@ -16,8 +16,7 @@ teaser_caption: "<b>Figure 1.</b> The tracker running live on the observing dron
   ASUS NUC14RVK with an Intel Core Ultra 7 155H processor and 16 GB of DDR5 RAM, using only the CPU.
   Left: the tracker's crop with the drone model drawn at the tracked pose (outline) and its axes.
   Right: the observing drone's camera frame with the crop footprint (blue), and the rotation error against
-  the ground truth (median 2.4°, at most 9.8° in this clip; results over all validation flights are
-  in Section 3)."
+  the ground truth (results over all validation flights are in Section 3)."
 excerpt: "Tracking the full 6-DoF pose of one quadrotor from a camera on another, in the wild, with
   a drone model rebuilt from past flights and a render-and-compare tracker that runs in real time on
   a laptop CPU."

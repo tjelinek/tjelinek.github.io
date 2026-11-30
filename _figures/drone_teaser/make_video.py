@@ -20,7 +20,7 @@ from onboarding.drone_models import DroneModel
 from utils.splat_renderer import render
 from utils.virtual_camera import render_virtual_view, rescale_intrinsics
 
-FLIGHT, A, B, NAME = (sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]) if len(sys.argv) > 1 else ('camp_fall_16', 27, 351, 'teaser')
+FLIGHT, A, B, NAME = (sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]) if len(sys.argv) > 1 else ('camp_fall_16', 27, 1652, 'teaser')
 RUN = DL / 'laptop_cpu/results/rendercmp_cpu_e2e_seedveto_live_nuc/tilt' / FLIGHT
 REF = DL / 'laptop_cpu/results/rendercmp_astra_refine_sam3_headinggt/reference/mrs2025'
 SITE = Path(__file__).resolve().parents[2]
