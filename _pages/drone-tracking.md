@@ -81,14 +81,16 @@ ground-truth position is off by 0.2 to 0.7 m.
     splats (round, semi-transparent blobs) refitted to the crops' masks. Online, every frame: a
     128 × 128 px virtual-camera crop is aimed where the previous frame's pose puts the drone (blue
     footprint in the input frame); a small U-Net, trained to reproduce the masks of the large
-    segmentation model SAM 3.1, segments it (green); render-and-compare moves the pose until the
-    splat model's rendered outline (orange) fits the mask. A wider search over starting rotations runs at
-    startup, every 30 frames and whenever the IoU (intersection over union) of the rendered outline and the mask falls below 0.5, and replaces the pose only if it fits better.
-    The output is the tracked drone's 6-DoF pose (rotation and translation in the observing drone's
-    camera), shown as the model rendered over the crop with its axes. The YOLOv5-6D keypoint
-    detector predicts the image positions of the eight corners and the centre of a 3D box around the drone
-    (yellow), and PnP (Perspective-n-Point) estimates a rotation from these 2D-3D correspondences; it supplies the crop box at startup and
-    while the IoU stays below 0.5, and the starting rotation of each search (dashed).</figcaption>
+    segmentation model SAM 3.1, segments every crop, the first one included (green); render-and-compare
+    refines the previous frame's pose until the splat model's rendered outline (orange) fits the mask. The
+    output is the tracked drone's 6-DoF pose (rotation and translation in the observing drone's camera),
+    shown as the model rendered over the crop with its axes. The 6-DoF drone detector, YOLOv5-6D, predicts
+    the image positions of the eight corners and the centre of a 3D box around the drone (yellow), and PnP
+    (Perspective-n-Point) turns these 2D-3D correspondences into a rotation (dashed arrows). It runs at
+    startup, every 30 frames, and whenever the IoU (intersection over union) of the rendered outline and the
+    mask falls below 0.5. At startup and below 0.5, the 2D box around its keypoints aims the crop, which is
+    how the first mask is made. Each time, its rotation is refined against the mask alongside the tracked
+    pose, and the pose with the better fit is kept.</figcaption>
 </figure>
 
 ### 2.1 A drone model from past flights
@@ -161,8 +163,8 @@ yaw errors is the same), but once YOLOv5-6D supplies the seed, the silhouette al
 When the hard IoU falls below 0.5, on the first frame, and every 30th frame, YOLOv5-6D predicts the
 2D projections of the eight corners and the centre of a 3D box fitted to the airframe, PnP turns
 them into a rotation seed, the translation is placed so the projected extent matches the mask's box,
-and the refinement runs longer from there. The periodic search replaces the tracked pose only if its
-loss is lower by a margin. Seeding the search from YOLOv5-6D instead of a gravity-aligned grid of
+and the refinement runs longer from there. On the periodic frames this re-seeded pose replaces the tracked
+pose only if its loss is lower by a margin. Seeding from YOLOv5-6D instead of searching a gravity-aligned grid of
 rotations lowered the mean of per-flight means from 25.7 to 9.6°, better on every flight.
 
 ### 2.6 Optional: a motion filter for the tracked drone
@@ -198,7 +200,7 @@ and of the share of frames within 15°. No method below is given the ground-trut
 
 The CPU budget of the end-to-end tracker is 8 ms for the crop, 4 ms for the mask, 25 ms for the
 refinement and 14 ms of YOLOv5-6D on average; a YOLO call itself takes about 215 ms, so it runs only
-while the IoU is below 0.5 and before each search.
+at startup, every 30th frame and while the IoU is below 0.5.
 
 <figure>
   <img src="/assets/images/projects/drone_qualitative.jpg" alt="Four crops with the tracked and the ground-truth pose drawn as wireframes">

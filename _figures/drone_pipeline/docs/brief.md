@@ -13,7 +13,7 @@
      the output is the 6-DoF pose of the drone.
   2. Two phases: offline once per airframe (model from earlier flights) and online every frame.
   3. The online chain: frame, look-at crop, U-Net mask, render-and-compare, pose.
-  4. YOLOv5-6D is a side branch: box at start and if IoU < 0.5, rotation seed for the search.
+  4. YOLOv5-6D is a side branch: box at start and if IoU < 0.5, rotation refined beside the tracked pose, better fit kept.
   5. "more pleasant to look at" (user).
 - **Must not imply:** that YOLO runs on every frame; that the model is a CAD model; that ground truth is used online;
   that the reference flights include the validation flight shown.

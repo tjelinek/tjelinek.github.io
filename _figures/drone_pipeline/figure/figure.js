@@ -75,7 +75,7 @@ export default async function draw(F, L) {
   const tm = tile(xs[2], cy0, s, s, null, { bg: '#f1f3f4' });
   for (const c of art.crop.mask_contour) poly(tm.g, c.map(px(xs[2], cy0, s)), { fill: K.seg, stroke: 'none' });
   tm.frame();
-  subs(cx(2), ySub, ['small U-Net trained', 'to mimic SAM 3.1']);
+  subs(cx(2), ySub, ['a small U-Net segments', 'every crop, the first too', '(trained to mimic SAM 3.1)']);
 
   // d. render-and-compare: the mask (green) against the model's silhouette at the pose (outline)
   title(cx(3), yT, 'Render-and-compare', K.pose);
@@ -87,7 +87,7 @@ export default async function draw(F, L) {
   tr.frame();
   L.text(root, mm(xs[3] + 1.4), mm(cy0 + s - 1.4), 'mask', { size: 5.5, weight: 'bold', color: K.seg, halo: true });
   L.text(root, mm(xs[3] + s - 1.4), mm(cy0 + s - 1.4), 'model outline', { size: 5.5, weight: 'bold', color: K.pose, halo: true, anchor: 'end' });
-  subs(cx(3), ySub, ['adjusts pose to fit mask;', 'searches rotations at start,', 'every 30 frames, if IoU < 0.5']);
+  subs(cx(3), ySub, ["refines the previous frame's", 'pose until the outline fits', 'the mask (IoU: their overlap)']);
 
   // e. output: the splat model rendered at the tracked pose over the crop, with the pose axes
   const oy = tileTop(so);
@@ -112,7 +112,7 @@ export default async function draw(F, L) {
   // ---- YOLOv5-6D side branch ------------------------------------------------------------------------------
   const yy = ySub + 2 * 2.7 + 7.6;                  // YOLO tile top
   const yw = 15, yx = xs[2] + (s - yw) / 2;
-  title(yx + yw / 2, yy - 1.4, 'Keypoint detector', K.pose);
+  L.text(root, mm(yx), mm(yy - 1.4), '6-DoF drone detector', { size: 7.6, weight: 'bold', color: K.pose });
   const ty = tile(yx, yy + 0.4, yw, yw, '/figure/art/crop.png', { px: [512, 512], stroke: K.pose, sw: 0.7 });
   const Q = px(yx, yy + 0.4, yw), kp = art.crop.yolo.map(Q);
   for (let i = 1; i <= 8; i++) for (const bit of [1, 2, 4]) {
@@ -121,16 +121,17 @@ export default async function draw(F, L) {
   }
   kp.forEach((p, i) => L.circle(ty.g, p[0], p[1], i ? 0.9 : 1.2, { fill: i ? '#F0E442' : K.pose, stroke: '#3a3a3a', width: 0.25 }));
   ty.frame();
-  subs(yx + yw + 2, yy + yw / 2 - 0.4, ['YOLOv5-6D predicts', '3D-box keypoints;', 'PnP gives a rotation'], { anchor: 'start' });
+  subs(yx + yw + 2, yy + yw / 2 - 1.75, ['YOLOv5-6D keypoints', '+ PnP; runs at start,', 'every 30 frames and', 'if IoU < 0.5'], { anchor: 'start' });
   const ymid = yy + 0.4 + yw / 2, yBot = ySub + 2 * 2.7 + 1.3;
   arrow([cx(0, fw), yBot], [yx - g, ymid + 3], { via: [[cx(0, fw), ymid + 3]] });
   arrow([yx - g - 0.2, ymid - 3.5], [cx(1), yBot], { via: [[cx(1), ymid - 3.5]], stroke: K.pose, dash: '2.6 1.6',
     label: undefined });
-  L.text(root, mm(cx(1) + 1.2), mm(ymid - 7.6), 'crop box at start,', { size: 6.2, color: K.pose, italic: true });
-  L.text(root, mm(cx(1) + 1.2), mm(ymid - 5), 'and if IoU < 0.5', { size: 6.2, color: K.pose, italic: true });
+  L.text(root, mm(cx(1) + 1.2), mm(ymid - 7.6), 'its box aims the crop', { size: 6.2, color: K.pose, italic: true });
+  L.text(root, mm(cx(1) + 1.2), mm(ymid - 5), 'at start and if IoU < 0.5', { size: 6.2, color: K.pose, italic: true });
   const xr = cx(3);
   arrow([yx + yw / 2, yy + 0.4 + yw + 0.9], [xr, yBot], { via: [[yx + yw / 2, yy + yw + 4.2], [xr, yy + yw + 4.2]], stroke: K.pose, dash: '2.6 1.6' });
-  L.text(root, mm(xr + 1.2), mm(yy + yw + 3.2), 'starting rotation for the search', { size: 6.2, color: K.pose, italic: true });
+  L.text(root, mm(xr + 1.2), mm(yy + yw + 0.6), 'its rotation is also refined;', { size: 6.2, color: K.pose, italic: true });
+  L.text(root, mm(xr + 1.2), mm(yy + yw + 3.2), 'the better-fitting pose is kept', { size: 6.2, color: K.pose, italic: true });
 
   // ---- offline lane ---------------------------------------------------------------------------------------
   const oT = lane1.y + 9.4, oI = oT + 2, oh = 13.5, oSub = oI + oh + 3.4;
