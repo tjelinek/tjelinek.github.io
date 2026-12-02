@@ -39,11 +39,11 @@ export default async function draw(F, L) {
   t7(b, 73.5, 10.3, 'finds the corners of a 3D box');
   t7(b, 42, 20.3, 'runs on');
   const S = T.schedule(b, m(53.5), m(121), m(19.4));
-  t7(b, S.xa / m(1) - 2.2, 23.9, 'first frame', { color: K.det });
-  t7(b, S.xi / m(1), 23.9, 'IoU < 0.5', { anchor: 'middle', color: K.det });
-  t7(b, S.xi / m(1), 26.8, 'IoU = overlap of model outline and mask', { anchor: 'middle' });
-  L.bracket(b, [S.xb, m(17.6)], [S.xc, m(17.6)], { side: 'top', depth: 1.6 });
-  t7(b, (S.xb + S.xc) / 2 / m(1), 15.9, 'every 30 frames', { anchor: 'middle', color: K.det });
+  t7(b, S.xa / m(1), 23.9, 'first frame', { color: K.det, anchor: 'middle' });
+  t7(b, S.xi / m(1), 23.9, 'any frame with IoU < 0.5', { anchor: 'middle', color: K.det });
+  t7(b, 124.6, 26.8, 'IoU = overlap of model outline and mask, checked on every frame', { anchor: 'end' });
+  L.bracket(b, [S.xa, m(17.6)], [S.xb, m(17.6)], { side: 'top', depth: 1.6 });
+  t7(b, (S.xa + S.xb) / 2 / m(1), 15.9, 'every 30 frames', { anchor: 'middle', color: K.det });
 
   // hero row
   const fr = T.frame(b, m(fx), m(ty), m(fw));

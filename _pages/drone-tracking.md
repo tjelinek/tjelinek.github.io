@@ -83,8 +83,9 @@ ground-truth position is off by 0.2 to 0.7 m.
     and compare moves the model until its rendered outline fits the mask, giving the rotation R and
     translation t of the tracked drone in the observing drone's camera. The YOLOv5-6D detector predicts the
     corners of a 3D box around the drone, from which PnP (Perspective-n-Point) computes a rotation. It runs
-    on the first frame, every 30 frames, and whenever the IoU (intersection over union) of the model outline
-    and the mask falls below 0.5. Its box aims the crop on the first frame and below 0.5. Its rotation,
+    on the first frame and then every 30 frames. Independently, the IoU (intersection over union) of the
+    model outline and the mask is checked on every frame, and the detector also runs on any frame that
+    follows one with an IoU below 0.5. Its box aims the crop on the first frame and below 0.5. Its rotation,
     moved to the depth and image position where the model covers the mask, starts the first frame; later it
     is refined alongside the tracked pose and the better fit is kept. The dashed start outline and the
     spacing of the timeline are illustrative.</figcaption>
