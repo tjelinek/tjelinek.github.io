@@ -1,25 +1,35 @@
-# Self-critique (rubric, reference/style.md §4)
+# Self-critique (own review)
 
-Faithfulness against pipeline.json: 10 nodes and 11 edges, all present with their labels; the two lanes kept.
-Directions checked: frame to crop to mask to render-and-compare to pose; model down into render-and-compare;
-frame to YOLO; YOLO to crop ("box when lost") and to render-and-compare ("search seed"), both dashed (occasional).
-The offline lane shows no image of the validation flight (film strip is drawn, reference crops are non-val).
+## Faithfulness (P28): every count, order, direction and connection against docs/facts.md
+| Drawn | Source | OK |
+|---|---|---|
+| Offline order: flights, crops, mesh, splat model | page 2.1 | yes |
+| "About 200 crops", five shown plus ellipsis | page 2.1 | yes |
+| Mesh by GPT-6 Astra, an AI agent | README | yes |
+| "about 5,500" blobs | art model.points = 5536, page "about 5.5k" | yes |
+| Online order: crop, mask, render and compare, pose | page 2.2 to 2.4 | yes |
+| Loop: pose aims the next crop | page 2.2 | yes |
+| Crop 128 x 128 px, CPU | page 2.2 | yes |
+| Splat model enters render and compare only | page 2.4 (the crop centring also projects the model, carried by the pose arrow) | yes, simplification noted |
+| Detector: 8 corners + centre of a 3D box | page 2.5, art crop.yolo (9 points drawn) | yes |
+| Detector runs on first frame, every 30 frames, IoU < 0.5 | README | yes |
+| Detector box aims the crop only on first frame and IoU < 0.5 | README | yes |
+| Detector pose refined beside the tracked pose, better fit kept | README | yes |
+| Detector input arrow from the camera frame | not stated | kept as a plain arrow; reported as unsure |
+| Keypoints shown on the crop | art gives them in crop pixels | display choice, reported |
+| Dashed "start" outline | none | illustrative, said in caption |
+| Schedule strip spacing | none | illustrative, said in caption |
+| R, t sketch: camera to drone | page 1 (object to camera) | yes |
 
-Changes from the original beyond restyling (reported): the category legend is dropped (the node titles carry the
-category colours); the "eval: absolute rotation error vs heading-corrected GT" line of the output node is dropped
-(evaluation is not part of the method and GT must not look like an input); the output sub-label is now what the
-pose is (page section 1).
+## Problems found and what was done
+1. "t" sat on the dashed view line of the pose sketch: moved under the arrow.
+2. "start" was far from the dashed outline it names: moved beside it.
+3. IoU definition floated in white space (draft): moved under the "IoU < 0.5" trigger in the detector lane.
+4. Empty top-right area of panel b (draft): now holds the R, t sketch, which defines the output.
+5. Gate WARN, text small relative to width: labels are 7 and 8 pt, the journal ceiling is 8 pt and the brief fixes 183 mm; the two rules cannot both be met. Left as is.
+6. Gate WARN, 0.58 words per cm2 and one caption-like label (the IoU definition): the brief requires every term to be defined on the figure, so the definitions stay; no number or result is on the figure.
 
-Scores: reads at size 4 (6.2 pt sub-labels, about 12 px on the page; the gate wants larger, the web layout cannot
-hold fewer columns), takeaway 5, faithful 5, correct 5, links 5 (colour key carried into titles, arrows, overlays),
-economy 4 (sub-labels are the original's detail lines, kept on purpose), craft 4.
-
-Fixed during the pass: YOLO title crowding the mask sub-label (moved down); mask/render key cramped (split to the
-two corners); pose axes low contrast on the dark crop (white under-stroke); image ppi (real pixel sizes passed).
-
-## Revision 2
-Reference flights now show real frames of three reference flights (none a validation flight), with the labelled box;
-the Astra mesh node shows the rendered mesh. First mesh render was upside down (object +y is up in the splat views,
-not -y); fixed and checked against a numpy projection. The splat renders moved 4 mm right to make room (forced).
-revdiff: changes only inside the two requested regions; the faint red outlines elsewhere are JPEG/resampling of the
-published "before" image, not edits.
+## Rubric (1 to 5)
+| Reads at size | Takeaway | Faithful | Correct | Links | Economy | Craft |
+|---|---|---|---|---|---|---|
+| 4 (7 pt secondary labels) | 5 | 5 | 5 | 5 (colour key, zoom lines, loop) | 4 (dense, by brief) | 4 |

@@ -1,179 +1,112 @@
-// Drone-to-drone tracking pipeline for the project page (Figure 2): the two lanes and nodes of
-// DroneTracking docs/dronetracking/pipeline.json, with real images of one tracked frame (camp_fall_20, frame 180)
-// in place of text boxes. Stage images and overlay coordinates: figure/art (figure/data/export_art.py).
-export const figure = { width: 183, height: 114, name: 'drone_pipeline' };
-
-const K = {                       // colour key, the categories of pipeline.json
-  data: '#5B6B73', crop: '#2F6DB5', seg: '#2E8B66', model: '#7B4FA6', pose: '#C4622D', out: '#B23A55',
-  arrow: '#8C969D', lane: '#F5F6F7', laneLine: '#E2E6E9', sub: '#5f6b73', title: '#1f2a30',
-};
+// Hero: none, real supplied images carry every stage; flat vector labels and arrows over them (flat route).
+import { K, load, make } from './parts.js';
+export const figure = { width: 183, height: 114.5, name: 'drone_pipeline' };
 
 export default async function draw(F, L) {
-  const mm = L.mm, root = F.root;
-  const art = await (await fetch('/figure/art/art.json')).json();
+  const D = await load(), T = make(L, D), m = L.mm;
+  const t8 = (p, x, y, s, o = {}) => L.text(p, m(x), m(y), s, { size: 8, ...o });
+  const t7 = (p, x, y, s, o = {}) => L.text(p, m(x), m(y), s, { size: 7, color: '#444444', ...o });
+  const arr = (p, a, b, o = {}) => L.arrow(p, a.map(m), b.map(m), { stroke: K.flow, width: 1.0, head: 4.2, headWidth: 2.1, ...o });
 
-  // ---- layout (mm) ----------------------------------------------------------------------------------------
-  const fw = 44, fh = fw * 788 / 1400;                     // input frame tile
-  const s = 25, so = 25, gap = 8;                          // square tiles, output tile, arrow gap
-  const x0 = 4.5;
-  const xs = [x0, x0 + fw + gap];                          // frame, crop, mask, rc, out
-  xs.push(xs[1] + s + gap, xs[1] + 2 * (s + gap));
-  xs.push(xs[3] + s + gap);
-  const wOut = so, wAll = xs[4] + wOut;
-  const lane1 = { y: 1, h: 33 }, lane2 = { y: 37.5, h: figure.height - 38.5 };
-  const yT = lane2.y + 8.6;                                // online titles (baseline)
-  const yI = yT + 2.2;                                     // online tiles top
-  const hRow = Math.max(fh, s, so);
-  const tileTop = (h) => yI + (hRow - h) / 2;              // tiles centred on one axis
-  const ySub = yI + hRow + 3.6;                            // first sub-label baseline
+  // ---------------- a: offline ----------------
+  const a = F.panel('a', { x: 0, y: 0, w: 183, h: 32.5 });
+  t8(a, 6, 2.75, 'Offline model building', { weight: 'bold' });
+  const y0 = 6.3, H = 18;
+  T.flights(a, m(2.5), m(y0), m(24), m(3), m(2.25));
+  t8(a, 17.5, 27.6, 'Past flights', { anchor: 'middle' }); t7(a, 17.5, 30.6, 'pose known', { anchor: 'middle' });
+  arr(a, [33.8, y0 + H / 2], [38.6, y0 + H / 2]);
+  const rw = 14, rg = 0.9, rh = rw * D.prep.ref_h / D.prep.ref_w, ry = y0 + (H - 2 * rh - rg) / 2;
+  T.refs(a, m(39.8), m(ry), m(rw), 3, m(rg));
+  t8(a, 61.7, 27.6, 'About 200 crops', { anchor: 'middle' }); t7(a, 61.7, 30.6, 'of the tracked drone', { anchor: 'middle' });
+  arr(a, [84.8, y0 + H / 2], [89.6, y0 + H / 2]);
+  T.cut(a, 'mesh.png', 1024, m(90.8), m(y0), m(20.5), m(H), { pad: 0.04 });
+  t8(a, 101, 27.6, 'GPT Astra mesh', { anchor: 'middle' }); t7(a, 101, 30.6, 'built by an AI coding agent', { anchor: 'middle' });
+  arr(a, [112.5, y0 + H / 2], [117.3, y0 + H / 2]);
+  const sx = 118.5, sw = 20, sg = 1.1;
+  ['model0.png', 'model1.png', 'model2.png'].forEach((n, i) => T.cut(a, n, 512, m(sx + i * (sw + sg)), m(y0), m(sw), m(H), { stroke: K.model, width: 0.9, pad: 0.07 }));
+  t8(a, 135.5, 27.6, 'Gaussian splat model', { color: K.model, weight: 'bold' }); t7(a, 135.5, 30.6, 'about 5,500 soft blobs');
 
-  // lanes
-  for (const [ln, t] of [[lane1, 'OFFLINE, ONCE PER DRONE'], [lane2, 'ONLINE, EVERY FRAME']]) {
-    L.rect(root, mm(1), mm(ln.y), mm(181), mm(ln.h), { r: mm(2.6), fill: K.lane, stroke: K.laneLine, width: 0.5 });
-    L.text(root, mm(x0), mm(ln.y + 4.4), t, { size: 6.4, weight: 'bold', color: '#7d8a93' });
-  }
+  // ---------------- b: online ----------------
+  const by = 33.5, b = F.panel('b', { x: 0, y: by, w: 183, h: 81 });
+  t8(b, 6, 2.75, 'Online tracking, every frame, CPU', { weight: 'bold' });
+  const ty = 37.6, s = 27, fx = 2, fw = 48, X = [55.5, 88, 120.5, 153];
 
-  // ---- helpers --------------------------------------------------------------------------------------------
-  const tile = (x, y, w, h, href, o = {}) => {          // rounded photo tile (mm in, pt out)
-    const d = L.roundedPoly([[mm(x), mm(y)], [mm(x + w), mm(y)], [mm(x + w), mm(y + h)], [mm(x), mm(y + h)]], mm(1.6));
-    const g = L.group(root, { clip: L.clipPath(root, d), part: o.part ?? 'tile' }).node;
-    if (o.bg) L.rect(g, mm(x), mm(y), mm(w), mm(h), { fill: o.bg });
-    if (href) L.image(g, href, mm(x), mm(y), mm(w), { h: mm(h), pxw: o.px[0], pxh: o.px[1] });
-    return { g, d, frame: () => L.path(root, d, { fill: 'none', stroke: o.stroke ?? '#c9cfd3', width: o.sw ?? 0.5 }) };
+  // detector lane
+  const lx0 = 20, lx1 = 126.8, ly0 = 5.6, ly1 = 28.6;
+  L.rect(b, m(lx0), m(ly0), m(lx1 - lx0), m(ly1 - ly0), { fill: K.detTint, stroke: 'none', r: 4 });
+  T.yolo(b, m(22), m(7), m(17));
+  t8(b, 42, 10.3, 'YOLOv5-6D detector', { weight: 'bold', color: K.det });
+  t7(b, 73.5, 10.3, 'finds the corners of a 3D box');
+  t7(b, 42, 20.3, 'runs on');
+  const S = T.schedule(b, m(53.5), m(121), m(19.4));
+  t7(b, S.xa / m(1) - 2.2, 23.9, 'first frame', { color: K.det });
+  t7(b, S.xi / m(1), 23.9, 'IoU < 0.5', { anchor: 'middle', color: K.det });
+  t7(b, S.xi / m(1), 26.8, 'IoU = overlap of model outline and mask', { anchor: 'middle' });
+  L.bracket(b, [S.xb, m(17.6)], [S.xc, m(17.6)], { side: 'top', depth: 1.6 });
+  t7(b, (S.xb + S.xc) / 2 / m(1), 15.9, 'every 30 frames', { anchor: 'middle', color: K.det });
+
+  // hero row
+  const fr = T.frame(b, m(fx), m(ty), m(fw));
+  L.callout(b, [fr.c[0], fr.top - 1], [fr.c[0] - m(3), m(ty + 5.2)], 'tracked drone', { anchor: 'end', size: 7, halo: true });
+  T.crop(b, m(X[0]), m(ty), m(s)); T.mask(b, m(X[1]), m(ty), m(s)); T.compare(b, m(X[2]), m(ty), m(s)); T.pose(b, m(X[3]), m(ty), m(s));
+  L.line(b, fr.tr, [m(X[0]), m(ty)], { stroke: K.crop, width: 0.5, dash: '1.6 1.2' });
+  L.line(b, fr.br, [m(X[0]), m(ty + s)], { stroke: K.crop, width: 0.5, dash: '1.6 1.2' });
+  // in-tile key of the render-and-compare tile
+  L.text(b, m(X[2] + 1.3), m(ty + 3.3), 'mask', { size: 7, color: K.maskFill });
+  L.text(b, m(X[2] + s - 1.3), m(ty + 3.3), 'model', { size: 7, color: '#FF9A3D', anchor: 'end' });
+  L.text(b, m(X[2] + 1.6), m(ty + s * 0.845), 'start', { size: 7, color: '#FF9A3D' });
+
+  // labels under the tiles
+  const ny = ty + s + 3.6, lab = (cx, name, l1, l2, col) => {
+    t8(b, cx, ny, name, { anchor: 'middle', weight: 'bold', color: col });
+    if (l1) t7(b, cx, ny + 3.1, l1, { anchor: 'middle' });
+    if (l2) t7(b, cx, ny + 6.0, l2, { anchor: 'middle' });
   };
-  const title = (cx, y, t, color) => L.text(root, mm(cx), mm(y), t, { size: 7.6, weight: 'bold', anchor: 'middle', color });
-  const subs = (cx, y, lines, o = {}) => lines.forEach((t, i) =>
-    L.text(root, mm(cx), mm(y + i * 2.7), t, { size: 6.2, anchor: o.anchor ?? 'middle', color: K.sub }));
-  const px = (x, y, w, n = 512) => (p) => [mm(x + p[0] / n * w), mm(y + p[1] / n * w)];   // 512 px view -> pt
-  const poly = (g, pts, st) => L.path(g, 'M' + pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' L') + ' Z', st);
-  const arrow = (a, b, o = {}) => L.arrow(root, a.map(mm), b.map(mm), { stroke: K.arrow, width: 1.7, head: 5.2, ...o,
-    via: o.via?.map((p) => p.map(mm)), radius: mm(1.6) });
+  lab(fx + fw / 2, 'Camera frame', 'on the observing drone');
+  lab(X[0] + s / 2, '1 Crop', '128 × 128 px', null, K.crop);
+  lab(X[1] + s / 2, '2 Mask', 'by a small U-Net', null, K.mask);
+  lab(X[2] + s / 2, '3 Render and compare', 'model moved until its', 'outline fits the mask', K.model);
+  lab(X[3] + s / 2, '6-DoF pose', 'rotation R,', 'translation t', K.model);
 
-  // ---- online lane ----------------------------------------------------------------------------------------
-  const cx = (i, w = s) => xs[i] + w / 2;
-  // a. input frame with the look-at footprint
-  const fy = tileTop(fh);
-  title(cx(0, fw), yT, 'Camera frame (input)', K.data);
-  const tf = tile(xs[0], fy, fw, fh, '/figure/art/frame.jpg', { px: [1400, 788] });
-  const fpt = art.frame.footprint.map((p) => [mm(xs[0] + p[0] / 1400 * fw), mm(fy + p[1] / 788 * fh)]);
-  poly(tf.g, fpt, { fill: K.crop, fillOpacity: 0.12, stroke: K.crop, width: 0.9 });
-  tf.frame();
-  subs(cx(0, fw), ySub, ["observing drone's camera;", 'no detection box given']);
-
-  // b. look-at crop, zoom lines from the footprint
-  const cy0 = tileTop(s);
-  const fb = fpt.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
-  for (const [a, b] of [[[fb[2], fb[1]], [mm(xs[1]), mm(cy0)]], [[fb[2], fb[3]], [mm(xs[1]), mm(cy0 + s)]]])
-    L.line(root, a, b, { stroke: K.crop, width: 0.5, dash: '1.6 1.1', opacity: 0.8 });
-  title(cx(1), yT, 'Crop', K.crop);
-  const tc = tile(xs[1], cy0, s, s, '/figure/art/crop.png', { px: [512, 512], stroke: K.crop, sw: 0.9 });
-  tc.frame();
-  subs(cx(1), ySub, ['aimed by the previous', "frame's pose, 128 × 128 px"]);
-
-  // c. U-Net mask
-  title(cx(2), yT, 'Drone mask', K.seg);
-  const tm = tile(xs[2], cy0, s, s, null, { bg: '#f1f3f4' });
-  for (const c of art.crop.mask_contour) poly(tm.g, c.map(px(xs[2], cy0, s)), { fill: K.seg, stroke: 'none' });
-  tm.frame();
-  subs(cx(2), ySub, ['a small U-Net segments', 'every crop, the first too', '(trained to mimic SAM 3.1)']);
-
-  // d. render-and-compare: the mask (green) against the model's silhouette at the pose (outline)
-  title(cx(3), yT, 'Render-and-compare', K.pose);
-  const tr = tile(xs[3], cy0, s, s, null, { bg: '#ffffff' });
-  L.image(L.group(tr.g, { opacity: 0.32 }).node, '/figure/art/crop.png', mm(xs[3]), mm(cy0), mm(s), { h: mm(s), pxw: 512, pxh: 512 })
-    .setAttribute('style', 'filter: grayscale(1)');
-  for (const c of art.crop.mask_contour) poly(tr.g, c.map(px(xs[3], cy0, s)), { fill: K.seg, fillOpacity: 0.45, stroke: 'none' });
-  for (const c of art.crop.render_contour) poly(tr.g, c.map(px(xs[3], cy0, s)), { fill: 'none', stroke: K.pose, width: 0.9, join: 'round' });
-  tr.frame();
-  L.text(root, mm(xs[3] + 1.4), mm(cy0 + s - 1.4), 'mask', { size: 5.5, weight: 'bold', color: K.seg, halo: true });
-  L.text(root, mm(xs[3] + s - 1.4), mm(cy0 + s - 1.4), 'model outline', { size: 5.5, weight: 'bold', color: K.pose, halo: true, anchor: 'end' });
-  subs(cx(3), ySub, ["refines the previous frame's", 'pose until the outline fits', 'the mask (IoU: their overlap)']);
-
-  // e. output: the splat model rendered at the tracked pose over the crop, with the pose axes
-  const oy = tileTop(so);
-  title(cx(4, so), yT, '6-DoF pose (output)', K.out);
-  const to = tile(xs[4], oy, so, so, '/figure/art/crop.png', { px: [512, 512], stroke: K.out, sw: 1.1 });
-  L.image(L.group(to.g, { opacity: 0.9 }).node, '/figure/art/render.png', mm(xs[4]), mm(oy), mm(so), { h: mm(so), pxw: 512, pxh: 512 });
-  const P = px(xs[4], oy, so), [o, ax, ay, az] = art.crop.axes.map(P);
-  for (const [tip, col] of [[ax, '#e5322b'], [ay, '#2fae4a'], [az, '#2f6be0']]) {
-    L.arrow(to.g, o, tip, { stroke: '#ffffff', width: 2.2, head: 4.4, opacity: 0.85 });
-    L.arrow(to.g, o, tip, { stroke: col, width: 1.1, head: 3.2 });
+  // anchors and relations
+  const P = (n, x, y) => F.anchor(n, b, m(x), m(y));
+  P('frame.top', 11, ty); P('det.left', lx0, 15.5); P('det.outCrop', 60.5, ly1); P('det.outCmp', 124.2, ly1);
+  P('crop.top', 60.5, ty); P('crop.right', X[0] + s, ty + s / 2); P('crop.bottom', X[0] + 2.2, ty + s);
+  P('mask.left', X[1], ty + s / 2); P('mask.right', X[1] + s, ty + s / 2);
+  P('cmp.left', X[2], ty + s / 2); P('cmp.right', X[2] + s, ty + s / 2); P('cmp.topDet', 124.2, ty); P('cmp.topModel', 131.5, ty);
+  P('pose.left', X[3], ty + s / 2); P('pose.bottom', X[3] + s - 2.2, ty + s);
+  F.anchor('splat.bottom', a, m(131.5), m(y0 + H));
+  for (const [f, t, k] of [['crop.right', 'mask.left'], ['mask.right', 'cmp.left'], ['cmp.right', 'pose.left'], ['splat.bottom', 'cmp.topModel'],
+    ['pose.bottom', 'crop.bottom', 'feedback'], ['frame.top', 'det.left'], ['det.outCrop', 'crop.top'], ['det.outCmp', 'cmp.topDet']]) F.relate(f, t, k);
+  const A = { width: 1.1, head: 4.6, headWidth: 2.2 };
+  for (const [f, t] of [['crop.right', 'mask.left'], ['mask.right', 'cmp.left'], ['cmp.right', 'pose.left']]) L.connect(F, f, t, { ...A, stroke: K.ink, gap0: 1.5, gap1: 1.5 });
+  L.connect(F, 'splat.bottom', 'cmp.topModel', { ...A, stroke: K.model, gap0: 0.5, gap1: 0.8 });
+  L.connect(F, 'frame.top', 'det.left', { ...A, stroke: K.det, via: [[m(11), m(by + 15.5)]], gap0: 0.8, gap1: 0.5, radius: 5 });
+  L.connect(F, 'det.outCrop', 'crop.top', { ...A, stroke: K.det, gap1: 0.8 });
+  L.connect(F, 'det.outCmp', 'cmp.topDet', { ...A, stroke: K.det, gap1: 0.8 });
+  t7(b, 58.4, 32.4, 'its box aims the crop on the', { color: K.det, anchor: 'end' }); t7(b, 58.4, 35.3, 'first frame and when IoU < 0.5', { color: K.det, anchor: 'end' });
+  t7(b, 122.4, 32.4, 'its rotation starts the first frame; later it is', { color: K.det, anchor: 'end' }); t7(b, 122.4, 35.3, 'refined too and the better fit is kept', { color: K.det, anchor: 'end' });
+  // the loop
+  const yl = by + 77.6;
+  L.connect(F, 'pose.bottom', 'crop.bottom', { ...A, stroke: K.model, width: 1.3, kind: 'feedback', gap0: 0.8, gap1: 0.8, radius: 6,
+    via: [[m(X[3] + s - 2.2), m(yl)], [m(X[0] + 2.2), m(yl)]] });
+  const lt = L.text(F.root, m(104), m(yl) + 2.6, 'pose aims the next crop', { size: 8, anchor: 'middle', color: K.model, weight: 'bold', halo: true });
+  const bb = lt.getBBox(); L.rect(F.root, bb.x - 3, m(yl) - 4, bb.width + 6, 8, { fill: '#ffffff' }); F.root.appendChild(lt);
+  // what the pose is: the tracked drone's rotation R and translation t in the observing drone's camera
+  {
+    const cx = m(141), cy = m(21.5), dx = m(168.5), dy = m(15.5);
+    L.line(b, [cx + 6, cy - 3.2], [cx + 34, cy - 19], { stroke: K.mid, width: 0.4, dash: '1.6 1.2' });
+    L.line(b, [cx + 6, cy + 2.2], [cx + 34, cy + 9], { stroke: K.mid, width: 0.4, dash: '1.6 1.2' });
+    L.rect(b, cx - 12, cy - 6.5, 14, 11.5, { fill: '#5b6570', stroke: K.ink, width: 0.5, r: 1.5 });
+    L.polygon(b, [[cx + 2, cy - 3.2], [cx + 7, cy - 5.6], [cx + 7, cy + 4.6], [cx + 2, cy + 2.2]], { fill: '#8d98a4', stroke: K.ink, width: 0.5 });
+    T.cut(b, 'model0.png', 512, dx - m(8.5), dy - m(7), m(17), m(14), { fill: 'none', stroke: 'none', pad: 0 });
+    L.arrow(b, [cx + 9, cy - 0.8], [dx - m(7.6), dy + m(1.2)], { stroke: K.model, width: 1.2, head: 4.6, headWidth: 2.2 });
+    L.text(b, (cx + dx) / 2 + m(1.5), (cy + dy) / 2 + 9.5, '**t**', { size: 8, color: K.model, anchor: 'middle' });
+    const r = m(9.6), a0 = -158 * Math.PI / 180, a1 = -62 * Math.PI / 180, q = (t) => [dx + r * Math.cos(t), dy + r * Math.sin(t)];
+    const p0 = q(a0), p1 = q(a1);
+    L.path(b, `M${p0[0]},${p0[1]} A${r},${r} 0 0 1 ${p1[0]},${p1[1]}`, { stroke: K.model, width: 1.2, fill: 'none' });
+    L.polygon(b, [q(a1 + 0.2), [dx + (r + 2.3) * Math.cos(a1 - 0.03), dy + (r + 2.3) * Math.sin(a1 - 0.03)], [dx + (r - 2.3) * Math.cos(a1 - 0.03), dy + (r - 2.3) * Math.sin(a1 - 0.03)]], { fill: K.model });
+    L.text(b, dx - m(9.4), dy - m(6.4), '**R**', { size: 8, color: K.model, anchor: 'middle' });
+    t7(b, 139.3, 27.4, 'camera', { anchor: 'middle' });
   }
-  to.frame();
-  subs(cx(4, so), ySub, ['rotation and translation', "in the observing drone's", 'camera']);
-
-  // online flow arrows (tile edge to tile edge, on the row axis)
-  const yA = yI + hRow / 2, g = 0.9;
-  arrow([xs[0] + fw + g, yA], [xs[1] - g, yA]);
-  arrow([xs[1] + s + g, yA], [xs[2] - g, yA]);
-  arrow([xs[2] + s + g, yA], [xs[3] - g, yA], { stroke: K.seg, label: 'mask', labelOffset: -4.5, labelColor: K.seg, labelSize: 6.2 });
-  arrow([xs[3] + s + g, yA], [xs[4] - g, yA], { stroke: K.pose });
-
-  // ---- YOLOv5-6D side branch ------------------------------------------------------------------------------
-  const yy = ySub + 2 * 2.7 + 7.6;                  // YOLO tile top
-  const yw = 15, yx = xs[2] + (s - yw) / 2;
-  title(yx + yw / 2, yy - 1.4, 'YOLOv5-6D', K.pose);
-  const ty = tile(yx, yy + 0.4, yw, yw, '/figure/art/crop.png', { px: [512, 512], stroke: K.pose, sw: 0.7 });
-  const Q = px(yx, yy + 0.4, yw), kp = art.crop.yolo.map(Q);
-  for (let i = 1; i <= 8; i++) for (const bit of [1, 2, 4]) {
-    const j = ((i - 1) ^ bit) + 1;
-    if (j > i) L.line(ty.g, kp[i], kp[j], { stroke: '#F0E442', width: 0.55, opacity: 0.95 });
-  }
-  kp.forEach((p, i) => L.circle(ty.g, p[0], p[1], i ? 0.9 : 1.2, { fill: i ? '#F0E442' : K.pose, stroke: '#3a3a3a', width: 0.25 }));
-  ty.frame();
-  subs(yx + yw + 2, yy + yw / 2 - 1.75, ['3D-box keypoints, PnP', 'gives a rotation; runs', 'at start, every 30', 'frames, if IoU < 0.5'], { anchor: 'start' });
-  const ymid = yy + 0.4 + yw / 2, yBot = ySub + 2 * 2.7 + 1.3;
-  arrow([cx(0, fw), yBot], [yx - g, ymid + 3], { via: [[cx(0, fw), ymid + 3]] });
-  arrow([yx - g - 0.2, ymid - 3.5], [cx(1), yBot], { via: [[cx(1), ymid - 3.5]], stroke: K.pose, dash: '2.6 1.6',
-    label: undefined });
-  L.text(root, mm(cx(1) - 1.2), mm(ymid - 7.6), 'box: aims the crop', { size: 6.2, color: K.pose, italic: true, anchor: 'end' });
-  L.text(root, mm(cx(1) - 1.2), mm(ymid - 5), 'at start and when IoU < 0.5', { size: 6.2, color: K.pose, italic: true, anchor: 'end' });
-  const xr = cx(3);
-  arrow([yx + yw / 2, yy + 0.4 + yw + 0.9], [xr, yBot], { via: [[yx + yw / 2, yy + yw + 4.2], [xr, yy + yw + 4.2]], stroke: K.pose, dash: '2.6 1.6' });
-  ["rotation: the first frame's pose;", 'later refined beside the tracked', 'pose, the better fit is kept'].forEach((t, k) =>
-    L.text(root, mm(xr + 1.2), mm(yy + yw - 2.0 + k * 2.6), t, { size: 6.2, color: K.pose, italic: true }));
-
-  // ---- offline lane ---------------------------------------------------------------------------------------
-  const oT = lane1.y + 9.4, oI = oT + 2, oh = 13.5, oSub = oI + oh + 3.4;
-  // reference flights: a film strip of real frames from three mrs2025 reference flights (export_flights.py)
-  const fsw = fw * 0.95, fsx = xs[0] + (fw - fsw) / 2;
-  title(xs[0] + fw / 2, oT, 'Past flights', K.data);
-  L.rect(root, mm(fsx), mm(oI), mm(fsw), mm(oh), { r: mm(1.2), fill: '#3b4348' });
-  for (let k = 0; k < 16; k++) for (const yh of [oI + 0.8, oI + oh - 1.7])
-    L.rect(root, mm(fsx + 1.2 + k * (fsw - 2.4) / 16), mm(yh), mm(1.3), mm(0.9), { r: 0.6, fill: '#d9dde0' });
-  const nfr = 3, fwi = (fsw - 4) / nfr, fhi = fwi * 360 / 640;
-  art.flights.forEach((fl, k) => {
-    const x = fsx + 1.2 + k * (fwi + 0.8), y = oI + (oh - fhi) / 2;
-    const t = tile(x, y, fwi, fhi, `/figure/art/flight${k}.jpg`, { px: [fl.w, fl.h], stroke: '#2a3034', sw: 0.3 });
-    const b = fl.box, sc = fwi / fl.w, pad = 0.35;
-    L.rect(t.g, mm(x + b[0] * sc - pad), mm(y + b[1] * sc - pad), mm((b[2] - b[0]) * sc + 2 * pad), mm((b[3] - b[1]) * sc + 2 * pad),
-      { fill: 'none', stroke: '#ffffff', width: 0.45, opacity: 0.9 });
-  });
-
-  // reference views: crops of the reference set
-  const nv = 4, vw = 9.6, vg = 1.25, vx0 = xs[1], vW = nv * vw + (nv - 1) * vg;
-  title(vx0 + vW / 2 + 2, oT, 'Selected crops', K.seg);
-  const vy = oI + (oh - vw) / 2;
-  for (let k = 0; k < nv; k++) tile(vx0 + k * (vw + vg), vy, vw, vw, `/figure/art/ref${k}.jpg`, { px: [256, 256] }).frame();
-  L.dots(root, mm(vx0 + vW + 1.2), mm(vx0 + vW + 4.2), mm(vy + vw / 2));
-
-  // Astra mesh: Blender render of the mesh with Astra's own colours (render3d.py)
-  const sx = xs[3] + 3, sw = wAll - sx;
-  const mx = vx0 + vW + 7.2, mw = sx - 3.6 - mx, mr = Math.min(mw, 15);
-  title(mx + mw / 2, oT, 'GPT Astra mesh', K.model);
-  L.image(root, '/figure/art/mesh.png', mm(mx + (mw - mr) / 2), mm(oI + (oh - mr) / 2 + 0.3), mm(mr), { h: mm(mr), pxw: 1024, pxh: 1024 });
-
-  // splat model: three renders of the fitted splats
-  title(sx + sw / 2, oT, 'Gaussian splat model', K.model);
-  const rw = 15.5;
-  [0, 1, 2].forEach((k) => L.image(root, `/figure/art/model${k}.png`, mm(sx + k * (sw - rw) / 2), mm(oI + (oh - rw) / 2 + 0.3), mm(rw), { h: mm(rw), pxw: 512, pxh: 512 }));
-  subs(sx + sw / 2, oSub, ['~5.5k blobs, refitted to masks']);
-
-  // offline arrows and the model into render-and-compare
-  const yo = oI + oh / 2;
-  arrow([fsx + fsw + 0.9, yo], [vx0 - 0.9, yo]);
-  arrow([vx0 + vW + 5, yo], [mx - 0.4, yo]);
-  arrow([mx + mw + 0.4, yo], [sx + 0.4, yo]);
-  arrow([cx(3), oSub + 1.2], [cx(3), yT - 3], { stroke: K.model });
-  L.text(root, mm(cx(3) + 1.3), mm((oSub + yT) / 2), 'splat model', { size: 6.2, color: K.model, italic: true, valign: 'middle' });
 }

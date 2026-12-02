@@ -21,7 +21,8 @@ def shrink(m):
 
 svg = re.sub(r'<image\b[^>]*>', shrink, svg)
 svg = re.sub(r'^<\?xml[^>]*>\s*', '', svg)
-svg = svg.replace('width="183mm" height="114mm"', 'style="width:100%;height:auto;display:block" role="img" aria-label="Pipeline of the drone tracker"', 1)
+assert 'width="183mm" height="114.5mm"' in svg
+svg = svg.replace('width="183mm" height="114.5mm"', 'style="width:100%;height:auto;display:block" role="img" aria-label="Pipeline of the drone tracker"', 1)
 assert '\n\n' not in svg
 OUT.parent.mkdir(exist_ok=True); OUT.write_text(svg)
 print(OUT, len(svg) // 1024, 'kB')

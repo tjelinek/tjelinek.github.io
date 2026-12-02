@@ -1,2 +1,1 @@
-None: tiles are L.image in clipped groups; the film strip is drawn from rects.
-- Astra mesh render: own Blender script (figure/render3d.py), since the kits target lab objects, not an imported coloured mesh.
+No parts were drawn outside the library's primitives that deserve a library entry; figure/parts.js holds image tiles with vector overlays (photo, alpha-cut render, contour overlay, schedule strip), all built on L.image, L.path and L.arrow.

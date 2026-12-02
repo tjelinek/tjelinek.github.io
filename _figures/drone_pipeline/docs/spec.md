@@ -1,51 +1,65 @@
+# Spec: Figure 2
+
+## Structure
+Skeleton: a **pipeline with one feedback loop**, fed by two side inputs. The per-frame loop (crop, mask, render and compare, pose, back to the crop) is the principle; the offline model and the detector are inputs that enter it at named stages. One real validation frame is run through every stage (P6), so each tile is the actual state of the signal (P1).
+
+## Concepts considered
+| | Concept | Sketch | 5 s takeaway | True to note | Draws state (P1) | Mapping/comparison | Explains | Total /25 |
+|---|---|---|---|---|---|---|---|---|
+| A | **Everything flows down into the loop.** Offline band on top, slim detector lane under it, the per-frame row at the bottom as hero, loop arrow beneath | three bands; the model and the detector outputs drop as vertical arrows into the stages they feed; no line crosses another | 5 | 5 | 5 | 4 | 5 | 24 |
+| B | **Offline column, online rows.** Offline as a narrow left column read top to bottom; right: per-frame row with the loop above it, detector lane beneath, model arriving along the bottom | L-shaped flow, compact height, smaller tiles | 4 | 5 | 5 | 4 | 4 | 22 |
+| C | **Two matched rows** (first frame vs every later frame) on one template, detector as the difference (P3) | needs the same real frame twice; reads as copy-paste, and the every-30-frames case does not fit a two-row template | 3 | 3 | 4 | 5 | 3 | 18 |
+
+Kept for drafts: A and B (C dropped). Choice after drafts: see docs/choice.md.
+
 # Spec card
 
-**Structure:** pipeline, two lanes (offline over online) as in the original, with a side branch (YOLOv5-6D) under the
-online chain. Kept from the original: nodes, edges, edge labels, lanes, category colours.
-**Takeaway:** see brief.
-**Size:** 183 mm × about 100 mm.
-**Hero:** the online chain's image tiles; the Astra mesh is a Blender render (3d=render: it sits beside photos and splat renders, so a photographic look matches) (real images of one tracked frame); route flat (images placed with L.image,
-vector overlays from art.json). No Blender: the objects are camera images, not a device.
+**Takeaway (one sentence):** The tracked drone's 6-DoF pose comes every frame from a CPU loop (crop aimed by the previous pose, U-Net mask, render and compare with a splat model built offline from past flights); a keypoint detector only starts and re-initialises the loop.
+**Size:** 183 mm x about 108 mm
+**Hero:** none, the hero imagery is the supplied real images of one validation frame (photos and renders placed with L.image); route = flat vector labels and arrows over real rasters, no Blender and no drawn 3D.
 
 ## Panels
-One panel, no letters (a web figure with one diagram).
+| Panel | Job (one line) | Position / share |
+|---|---|---|
+| a | Offline: how the drone model is built from past flights | top band, about 30 % |
+| b | Online: the per-frame loop on the CPU, and where the detector enters it | lower 70 %; detector lane on top, hero row below |
 
 ## Components
-| Lane | Component | Label | Look | Source |
+| Panel | Component | Label (exact text) | Look | Source |
 |---|---|---|---|---|
-| offline | Reference flights | Reference flights | film strip holding three real frames of reference flights, labelled box in white | fetch: flight0-2.jpg (export_flights.py, reference flights only) |
-| offline | Reference views | Reference views | five rounded photo tiles in a row | fetch: figure/art/ref0-4.jpg |
-| offline | Astra mesh | Astra mesh | Blender render of the Astra mesh, transparent background, sub-label "coloured mesh" | render: figure/render3d.py (Cycles, vertex colours, three area lights) |
-| offline | Splat model | Splat model | three splat renders, transparent background, overlapping | fetch: model0-2.png |
-| online | Frame (input) | Frame | wide photo tile, blue crop footprint quad | fetch: frame.jpg + A.frame.footprint |
-| online | Look-at crop | Look-at crop | square photo tile, blue frame; zoom lines from the footprint | fetch: crop.png |
-| online | U-Net mask | U-Net mask | square tile, green filled mask polygon on light grey | compute: A.crop.mask_contour |
-| online | Render-and-compare | Render-and-compare | square tile: crop greyed, green mask fill, vermillion render outline | crop.png + A contours |
-| online | 6-DoF pose (output) | 6-DoF pose | square tile: crop with splat render overlaid, RGB pose axes; bold border | crop.png + render.png + A.crop.axes |
-| side | YOLOv5-6D + PnP | YOLOv5-6D + PnP | small square tile: crop with 9 keypoints and box wireframe, warm accent | crop.png + A.crop.yolo |
+| a | three past-flight frames with ground-truth box | "Past flights" / "pose known" | fanned photos, thin white box | fetch (flight0-2.jpg, art flights[k].box) |
+| a | five reference crops + ellipsis | "About 200 crops" / "of the tracked drone" | row of photos, "..." | fetch (ref0-4) |
+| a | mesh | "GPT Astra mesh" / "built by an AI agent" / "(GPT-6 Astra)" | render on light tile | fetch (mesh.png) |
+| a | splat model, three views | "Gaussian splat model" / "about 5,500 soft blobs" | renders on light tiles, orange frame (model colour) | fetch (model0-2.png) |
+| b | camera frame with crop footprint | "Camera frame" / "on the observing drone"; callout "tracked drone" | photo, blue footprint polygon | fetch (frame.jpg, art frame.footprint) |
+| b | crop | "1 Crop" / "128 × 128 px" | photo, blue frame | fetch (crop.png) |
+| b | mask | "2 Mask" / "by a small U-Net" | green polygon on dark tile | compute from art crop.mask_contour |
+| b | render and compare | "3 Render and compare" / "model moved until its" / "outline fits the mask"; in-tile "mask", "model", "start" | mask (green) + rendered model + orange outline; dashed displaced outline = start | fetch render.png + art contours; dashed start is illustrative |
+| b | pose | "6-DoF pose" / "rotation and" / "translation" | crop + orange outline + axes | fetch + art crop.axes |
+| b | detector lane | "YOLOv5-6D detector" / "finds the corners of a 3D box"; schedule strip "runs on", "first frame", "every 30 frames", "IoU < 0.5"; "IoU = overlap of" / "model outline and mask" | purple tint region, crop with purple 3D-box wireframe, tick strip | fetch crop.png + art crop.yolo; strip is schematic |
 
 ## Relations
 | From | To | Kind | Drawn as |
 |---|---|---|---|
-| ref flights | ref views | flow | grey arrow |
-| ref views | Astra mesh | flow | grey arrow |
-| Astra mesh | splat model | flow | grey arrow |
-| splat model | render-and-compare | flow, "3D model" | purple arrow down across lanes |
-| frame | crop | flow / zoom | grey arrow + blue zoom wedge from footprint |
-| crop | mask | flow | grey arrow |
-| mask | render-and-compare | flow, "mask" | green arrow |
-| render-and-compare | output | flow | vermillion arrow |
-| frame | YOLO | side flow | grey elbow |
-| YOLO | crop | "box at start and if IoU < 0.5" | warm dashed elbow |
-| YOLO | render-and-compare | "search seed" | warm dashed elbow |
+| flights | refs | flow | grey arrow |
+| refs | mesh | flow | grey arrow |
+| mesh | splat | flow | grey arrow |
+| splat | compare | flow (model used online) | orange arrow down |
+| frame | crop | zoom | blue footprint + zoom lines |
+| crop | mask | flow | ink arrow |
+| mask | compare | flow | ink arrow |
+| compare | pose | flow | ink arrow |
+| pose | crop | feedback | orange loop arrow, "pose aims the next crop" |
+| frame | detector | flow | purple arrow |
+| detector | crop | flow (box aims crop: first frame, IoU < 0.5) | purple arrow |
+| detector | compare | flow (pose refined too, better fit kept) | purple arrow |
 
 ## Conventions
-- Time and data flow left to right; offline above online.
-- Colour key (from the original categories): cropping blue #2F6DB5, segmentation green #2E8B66, model purple #7B4FA6,
-  pose vermillion #C4622D (the protagonist; output border too), YOLO warm #A9820F, data grey.
-- Pose axes x red, y green, z blue (common convention).
-- Every image tile has the same corner radius and a hairline border.
+- Blue = crop, green = mask, orange = model and tracked pose, purple = detector; grey = offline flow.
+- Time and causality run left to right; side inputs enter from above; the loop returns underneath.
+- Numbers 1-3 mark the per-frame sequence only.
 
 ## Negative constraints
-- No GT on the figure; no numbers beyond the frame note; no legend box (category names are the node titles).
-- No val-flight imagery in the offline lane.
+- No em dash. No "leader", "follower", "lost", "search", "seed". No accuracy numbers, no timings.
+- No arrow from the detector that suggests it runs every frame (the schedule strip shows when).
+- Nothing drawn for the seed veto, the motion filter or the GPU variant.

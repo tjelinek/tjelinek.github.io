@@ -73,25 +73,21 @@ ground-truth position is off by 0.2 to 0.7 m.
 
 <figure>
   {% include figures/drone_pipeline.svg %}
-  <figcaption><b>Figure 2.</b> The pipeline, illustrated on frame 180 of validation flight
-    camp_fall_20. Offline, once per drone: from past, non-validation flights with ground-truth poses
-    (frames of camp_fall_13, 18 and 23 shown, labelled box in white), about 200 crops of the drone
-    are selected over viewing directions (four shown). An AI coding agent (GPT-6 Astra, driving
-    Blender) builds a coloured mesh from them, shown rendered; it is converted to about 5.5k Gaussian
-    splats (round, semi-transparent blobs) refitted to the crops' masks. Online, every frame: a
-    128 × 128 px virtual-camera crop is aimed where the previous frame's pose puts the drone (blue
-    footprint in the input frame); a small U-Net, trained to reproduce the masks of the large
-    segmentation model SAM 3.1, segments every crop, the first one included (green); render-and-compare
-    refines the previous frame's pose until the splat model's rendered outline (orange) fits the mask. The
-    output is the tracked drone's 6-DoF pose (rotation and translation in the observing drone's camera),
-    shown as the model rendered over the crop with its axes. YOLOv5-6D, a single-image 6-DoF drone detector,
-    predicts the image positions of the eight corners and the centre of a 3D box around the drone (yellow), and
-    PnP (Perspective-n-Point) turns these 2D-3D correspondences into a rotation (dashed arrows). It runs at
-    startup, every 30 frames, and whenever the IoU (intersection over union) of the rendered outline and the
-    mask falls below 0.5. Its box aims the crop at startup and below 0.5, which is how the first mask is
-    made. Its rotation is the first frame's pose: moved to the depth and image position where the model
-    covers the mask, it is what render-and-compare refines. Later, it is refined against the mask alongside
-    the tracked pose, and the pose with the better fit is kept.</figcaption>
+  <figcaption><b>Figure 2.</b> The tracked drone's pose is computed every frame on a CPU, with no
+    detection box given, illustrated on frame 180 of validation flight camp_fall_20. <b>a</b>, Offline, once
+    per drone: past, non-validation flights with known poses give about 200 crops of the tracked drone; an AI
+    coding agent (GPT-6 Astra, driving Blender) builds a coloured mesh from them, which is converted into a
+    Gaussian splat model (about 5,500 round, semi-transparent blobs). <b>b</b>, Online: (1) a 128 × 128 px
+    crop of the camera frame is aimed by the previous frame's pose (blue footprint); (2) a small U-Net,
+    trained to reproduce the masks of the large segmentation model SAM 3.1, segments the drone; (3) render
+    and compare moves the model until its rendered outline fits the mask, giving the rotation R and
+    translation t of the tracked drone in the observing drone's camera. The YOLOv5-6D detector predicts the
+    corners of a 3D box around the drone, from which PnP (Perspective-n-Point) computes a rotation. It runs
+    on the first frame, every 30 frames, and whenever the IoU (intersection over union) of the model outline
+    and the mask falls below 0.5. Its box aims the crop on the first frame and below 0.5. Its rotation,
+    moved to the depth and image position where the model covers the mask, starts the first frame; later it
+    is refined alongside the tracked pose and the better fit is kept. The dashed start outline and the
+    spacing of the timeline are illustrative.</figcaption>
 </figure>
 
 ### 2.1 A drone model from past flights
