@@ -112,7 +112,7 @@ export default async function draw(F, L) {
   // ---- YOLOv5-6D side branch ------------------------------------------------------------------------------
   const yy = ySub + 2 * 2.7 + 7.6;                  // YOLO tile top
   const yw = 15, yx = xs[2] + (s - yw) / 2;
-  L.text(root, mm(yx), mm(yy - 1.4), '6-DoF drone detector', { size: 7.6, weight: 'bold', color: K.pose });
+  title(yx + yw / 2, yy - 1.4, 'YOLOv5-6D', K.pose);
   const ty = tile(yx, yy + 0.4, yw, yw, '/figure/art/crop.png', { px: [512, 512], stroke: K.pose, sw: 0.7 });
   const Q = px(yx, yy + 0.4, yw), kp = art.crop.yolo.map(Q);
   for (let i = 1; i <= 8; i++) for (const bit of [1, 2, 4]) {
@@ -121,23 +121,17 @@ export default async function draw(F, L) {
   }
   kp.forEach((p, i) => L.circle(ty.g, p[0], p[1], i ? 0.9 : 1.2, { fill: i ? '#F0E442' : K.pose, stroke: '#3a3a3a', width: 0.25 }));
   ty.frame();
-  subs(yx + yw + 2, yy + yw / 2 - 1.75, ['YOLOv5-6D keypoints', '+ PnP; runs at start,', 'every 30 frames and', 'if IoU < 0.5'], { anchor: 'start' });
+  subs(yx + yw + 2, yy + yw / 2 - 1.75, ['3D-box keypoints, PnP', 'gives a rotation; runs', 'at start, every 30', 'frames, if IoU < 0.5'], { anchor: 'start' });
   const ymid = yy + 0.4 + yw / 2, yBot = ySub + 2 * 2.7 + 1.3;
   arrow([cx(0, fw), yBot], [yx - g, ymid + 3], { via: [[cx(0, fw), ymid + 3]] });
   arrow([yx - g - 0.2, ymid - 3.5], [cx(1), yBot], { via: [[cx(1), ymid - 3.5]], stroke: K.pose, dash: '2.6 1.6',
     label: undefined });
-  L.text(root, mm(cx(1) + 1.2), mm(ymid - 7.6), 'its box aims the crop', { size: 6.2, color: K.pose, italic: true });
-  L.text(root, mm(cx(1) + 1.2), mm(ymid - 5), 'at start and if IoU < 0.5', { size: 6.2, color: K.pose, italic: true });
-  // first frame: how the pose is initialised (no previous pose to aim the crop or start the refinement)
-  const yF = ymid + 3 + 3.9;
-  L.text(root, mm(xs[0] + 1), mm(yF), 'First frame (no previous pose):', { size: 6.2, weight: 'bold', color: K.pose });
-  ["the detector's box aims the crop; its rotation, moved to the depth and",
-   'position where the model covers the mask, is the pose that gets refined'].forEach((t, i) =>
-    L.text(root, mm(xs[0] + 1), mm(yF + (i + 1) * 2.7), t, { size: 6.2, color: K.sub }));
+  L.text(root, mm(cx(1) - 1.2), mm(ymid - 7.6), 'box: aims the crop', { size: 6.2, color: K.pose, italic: true, anchor: 'end' });
+  L.text(root, mm(cx(1) - 1.2), mm(ymid - 5), 'at start and when IoU < 0.5', { size: 6.2, color: K.pose, italic: true, anchor: 'end' });
   const xr = cx(3);
   arrow([yx + yw / 2, yy + 0.4 + yw + 0.9], [xr, yBot], { via: [[yx + yw / 2, yy + yw + 4.2], [xr, yy + yw + 4.2]], stroke: K.pose, dash: '2.6 1.6' });
-  L.text(root, mm(xr + 1.2), mm(yy + yw + 0.6), 'its rotation is also refined;', { size: 6.2, color: K.pose, italic: true });
-  L.text(root, mm(xr + 1.2), mm(yy + yw + 3.2), 'the better-fitting pose is kept', { size: 6.2, color: K.pose, italic: true });
+  ["rotation: the first frame's pose;", 'later refined beside the tracked', 'pose, the better fit is kept'].forEach((t, k) =>
+    L.text(root, mm(xr + 1.2), mm(yy + yw - 2.0 + k * 2.6), t, { size: 6.2, color: K.pose, italic: true }));
 
   // ---- offline lane ---------------------------------------------------------------------------------------
   const oT = lane1.y + 9.4, oI = oT + 2, oh = 13.5, oSub = oI + oh + 3.4;

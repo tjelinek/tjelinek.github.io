@@ -20,3 +20,11 @@
 - **Scope:** the method's data flow. Numbers (timings, errors) stay in the page text and the caption.
 - **Style:** own choice: clean flat diagram with real image thumbnails from one tracked frame, rounded image tiles,
   grey lanes, category colours kept as accents, Arial.
+
+## Revision 2026-12-02 (user)
+"make it more clean; the YOLOv5-6D serves also for the initial pose. Rename it to yolo6d or what is the
+correct name." Region: the online lane below the sub-labels (detector branch), x 0-1, y 0.72-1.
+Plan: title "YOLOv5-6D" (the model's name; YOLOv5s-6D weights from YOLOv5-6D-Pose); note = what it is and when it
+runs; dashed arrow to Crop = "box", dashed arrow to Render-and-compare = "rotation", which is the first frame's
+pose and later a second start refined beside the tracked pose (better fit kept). The separate "First frame"
+paragraph is removed: its content moves onto the two arrows.

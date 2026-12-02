@@ -84,15 +84,14 @@ ground-truth position is off by 0.2 to 0.7 m.
     segmentation model SAM 3.1, segments every crop, the first one included (green); render-and-compare
     refines the previous frame's pose until the splat model's rendered outline (orange) fits the mask. The
     output is the tracked drone's 6-DoF pose (rotation and translation in the observing drone's camera),
-    shown as the model rendered over the crop with its axes. The 6-DoF drone detector, YOLOv5-6D, predicts
-    the image positions of the eight corners and the centre of a 3D box around the drone (yellow), and PnP
-    (Perspective-n-Point) turns these 2D-3D correspondences into a rotation (dashed arrows). It runs at
+    shown as the model rendered over the crop with its axes. YOLOv5-6D, a single-image 6-DoF drone detector,
+    predicts the image positions of the eight corners and the centre of a 3D box around the drone (yellow), and
+    PnP (Perspective-n-Point) turns these 2D-3D correspondences into a rotation (dashed arrows). It runs at
     startup, every 30 frames, and whenever the IoU (intersection over union) of the rendered outline and the
-    mask falls below 0.5. At startup and below 0.5, the 2D box around its keypoints aims the crop, which is
-    how the first mask is made. On the first frame, with no previous pose, the detector's rotation, moved to
-    the depth and image position where the model covers the mask, is the starting pose that render-and-compare
-    refines. Later, its rotation is refined against the mask alongside the tracked pose, and the pose with the
-    better fit is kept.</figcaption>
+    mask falls below 0.5. Its box aims the crop at startup and below 0.5, which is how the first mask is
+    made. Its rotation is the first frame's pose: moved to the depth and image position where the model
+    covers the mask, it is what render-and-compare refines. Later, it is refined against the mask alongside
+    the tracked pose, and the pose with the better fit is kept.</figcaption>
 </figure>
 
 ### 2.1 A drone model from past flights
