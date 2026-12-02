@@ -160,7 +160,7 @@ export default async function draw(F, L) {
   // Astra mesh: Blender render of the mesh with Astra's own colours (render3d.py)
   const sx = xs[3] + 3, sw = wAll - sx;
   const mx = vx0 + vW + 7.2, mw = sx - 3.6 - mx, mr = Math.min(mw, 15);
-  title(mx + mw / 2, oT, 'Agent-built mesh', K.model);
+  title(mx + mw / 2, oT, 'GPT Astra mesh', K.model);
   L.image(root, '/figure/art/mesh.png', mm(mx + (mw - mr) / 2), mm(oI + (oh - mr) / 2 + 0.3), mm(mr), { h: mm(mr), pxw: 1024, pxh: 1024 });
 
   // splat model: three renders of the fitted splats
