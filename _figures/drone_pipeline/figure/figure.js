@@ -128,6 +128,12 @@ export default async function draw(F, L) {
     label: undefined });
   L.text(root, mm(cx(1) + 1.2), mm(ymid - 7.6), 'its box aims the crop', { size: 6.2, color: K.pose, italic: true });
   L.text(root, mm(cx(1) + 1.2), mm(ymid - 5), 'at start and if IoU < 0.5', { size: 6.2, color: K.pose, italic: true });
+  // first frame: how the pose is initialised (no previous pose to aim the crop or start the refinement)
+  const yF = ymid + 3 + 3.9;
+  L.text(root, mm(xs[0] + 1), mm(yF), 'First frame (no previous pose):', { size: 6.2, weight: 'bold', color: K.pose });
+  ["the detector's box aims the crop; its rotation, moved to the depth and",
+   'position where the model covers the mask, is the pose that gets refined'].forEach((t, i) =>
+    L.text(root, mm(xs[0] + 1), mm(yF + (i + 1) * 2.7), t, { size: 6.2, color: K.sub }));
   const xr = cx(3);
   arrow([yx + yw / 2, yy + 0.4 + yw + 0.9], [xr, yBot], { via: [[yx + yw / 2, yy + yw + 4.2], [xr, yy + yw + 4.2]], stroke: K.pose, dash: '2.6 1.6' });
   L.text(root, mm(xr + 1.2), mm(yy + yw + 0.6), 'its rotation is also refined;', { size: 6.2, color: K.pose, italic: true });

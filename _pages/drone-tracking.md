@@ -89,8 +89,10 @@ ground-truth position is off by 0.2 to 0.7 m.
     (Perspective-n-Point) turns these 2D-3D correspondences into a rotation (dashed arrows). It runs at
     startup, every 30 frames, and whenever the IoU (intersection over union) of the rendered outline and the
     mask falls below 0.5. At startup and below 0.5, the 2D box around its keypoints aims the crop, which is
-    how the first mask is made. Each time, its rotation is refined against the mask alongside the tracked
-    pose, and the pose with the better fit is kept.</figcaption>
+    how the first mask is made. On the first frame, with no previous pose, the detector's rotation, moved to
+    the depth and image position where the model covers the mask, is the starting pose that render-and-compare
+    refines. Later, its rotation is refined against the mask alongside the tracked pose, and the pose with the
+    better fit is kept.</figcaption>
 </figure>
 
 ### 2.1 A drone model from past flights
