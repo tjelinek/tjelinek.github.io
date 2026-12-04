@@ -16,7 +16,7 @@ teaser_caption: "<b>Figure 1.</b> The tracker running live on the observing dron
   ASUS NUC14RVK with an Intel Core Ultra 7 155H processor and 16 GB of DDR5 RAM, using only the CPU.
   Left: the tracker's crop with the drone model drawn at the tracked pose (outline) and its axes.
   Right: the observing drone's camera frame with the crop footprint (blue), and the rotation error against
-  the ground truth (results over all validation flights are in Section 3)."
+  the ground truth (results over all validation flights are in Section 2.6)."
 excerpt: "Tracking the full 6-DoF pose of one quadrotor from a camera on another, in the wild, with
   a drone model rebuilt from past flights and a render-and-compare tracker that runs in real time on
   a laptop CPU."
@@ -187,8 +187,9 @@ separates a right pose from a wrong one. The bearing, measured from the mask, is
 the attitude only with $$\pi_V$$. Nothing is learned; on the onboard computer the filter costs about
 1.5 ms a frame. Together with the seed veto (Section 2.5) it is part of the default live tracker.
 
-Both were ablated live on the onboard computer (same metrics as in Section 3, two repeats, which agree
-within 0.1° on the median; every arm processed all camera frames):
+Both were ablated live on the onboard computer. The numbers are means over the five validation flights
+of the per-flight median and mean rotation error and of the share of frames within 15° (two repeats,
+which agree within 0.1° on the median; every arm processed all camera frames):
 
 | Live on the onboard computer | Median° | Mean° | ≤15° | Latency, median / p95 |
 |---|---|---|---|---|
@@ -201,29 +202,3 @@ Without either, camp_fall_1 locks onto a wrong pose 44° off that fits the mask 
 (38.3° median on that flight). The seed veto frees it to 10.5° and gives the best median; the motion
 filter frees it to 5.4° and gives the best mean and share within 15°, but costs 1 to 3.5° of median on
 camp_fall_12, 16 and 24. With the filter on, the veto adds little.
-
-## 3. Experiments
-
-All numbers: mean over the five validation flights of the per-flight median and mean rotation error,
-and of the share of frames within 15°. No method below is given the ground-truth 2D box.
-
-| Method | Hardware | Median° | Mean° | ≤15° | Time per frame |
-|---|---|---|---|---|---|
-| YOLOv5-6D + PnP alone | GPU | 8.4 | 10.9 | 85% | 10 ms |
-| Ours, GPU: YOLO boxes, SAM 3.1 video masks, colour loss | A100 | 4.1 | **7.7** | **88%** | 47 ms tracker, about 6 fps with masks |
-| **Ours, CPU, end to end** | laptop i7-1355U | **4.1** | 8.2 | 84% | **50 ms in total (20 fps)** |
-| Ours, CPU, live replay in real time | laptop i7-1355U | 6.5 | 17.6 | 75% | 40 to 60 ms latency |
-| Ours, CPU, live on the onboard computer | Intel NUC | 4.9 | 7.9 | 87% | 18 ms median latency (p95 36 ms) |
-
-The CPU budget of the end-to-end tracker is 8 ms for the crop, 4 ms for the mask, 25 ms for the
-refinement and 14 ms of YOLOv5-6D on average; a YOLO call itself takes about 215 ms, so it runs only
-at startup, every 30th frame and while the IoU is below 0.5.
-
-<figure>
-  <img src="/assets/images/projects/drone_qualitative.jpg" alt="Four crops with the tracked and the ground-truth pose drawn as wireframes">
-  <figcaption><b>Figure 3.</b> Tracked pose (orange) against the ground truth (blue) on
-    camp_fall_20, CPU end to end. The wireframe is a schematic quadrotor (arms, rotor rings, legs,
-    mast) drawn at each pose; the ground truth is moved sideways onto the labelled box, since its
-    position is off by a few decimetres while its orientation is good. The two agree to 1 to 3° on
-    typical frames of this flight (median 2.8°).</figcaption>
-</figure>
