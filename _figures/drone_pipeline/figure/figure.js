@@ -17,14 +17,14 @@ export default async function draw(F, L) {
   arr(a, [33.8, y0 + H / 2], [38.6, y0 + H / 2]);
   const rw = 14, rg = 0.9, rh = rw * D.prep.ref_h / D.prep.ref_w, ry = y0 + (H - 2 * rh - rg) / 2;
   T.refs(a, m(39.8), m(ry), m(rw), 3, m(rg));
-  t8(a, 61.7, 27.6, 'About 200 crops', { anchor: 'middle' }); t7(a, 61.7, 30.6, 'of the tracked drone', { anchor: 'middle' });
+  t8(a, 61.7, 27.6, 'About 200 crops', { anchor: 'middle' });
   arr(a, [84.8, y0 + H / 2], [89.6, y0 + H / 2]);
   T.cut(a, 'mesh.png', 1024, m(90.8), m(y0), m(20.5), m(H), { pad: 0.04 });
-  t8(a, 101, 27.6, 'GPT Astra mesh', { anchor: 'middle' }); t7(a, 101, 30.6, 'built by an AI coding agent', { anchor: 'middle' });
+  t8(a, 101, 27.6, 'GPT Astra mesh', { anchor: 'middle' });
   arr(a, [112.5, y0 + H / 2], [117.3, y0 + H / 2]);
   const sx = 118.5, sw = 20, sg = 1.1;
   ['model0.png', 'model1.png', 'model2.png'].forEach((n, i) => T.cut(a, n, 512, m(sx + i * (sw + sg)), m(y0), m(sw), m(H), { stroke: K.model, width: 0.9, pad: 0.07 }));
-  t8(a, 135.5, 27.6, 'Gaussian splat model', { color: K.model, weight: 'bold' }); t7(a, 135.5, 30.6, 'about 5,500 soft blobs');
+  t8(a, 135.5, 27.6, 'Gaussian splat model', { color: K.model, weight: 'bold' });
 
   // ---------------- b: online ----------------
   const by = 33.5, b = F.panel('b', { x: 0, y: by, w: 183, h: 81 });
@@ -41,13 +41,11 @@ export default async function draw(F, L) {
   const S = T.schedule(b, m(53.5), m(121), m(19.4));
   t7(b, S.xa / m(1), 23.9, 'first frame', { color: K.det, anchor: 'middle' });
   t7(b, S.xi / m(1), 23.9, 'any frame with IoU < 0.5', { anchor: 'middle', color: K.det });
-  t7(b, 124.6, 26.8, 'IoU = overlap of model outline and mask, checked on every frame', { anchor: 'end' });
   L.bracket(b, [S.xa, m(17.6)], [S.xb, m(17.6)], { side: 'top', depth: 1.6 });
   t7(b, (S.xa + S.xb) / 2 / m(1), 15.9, 'every 30 frames', { anchor: 'middle', color: K.det });
 
   // hero row
   const fr = T.frame(b, m(fx), m(ty), m(fw));
-  L.callout(b, [fr.c[0], fr.top - 1], [fr.c[0] - m(3), m(ty + 5.2)], 'tracked drone', { anchor: 'end', size: 7, halo: true });
   T.crop(b, m(X[0]), m(ty), m(s)); T.mask(b, m(X[1]), m(ty), m(s)); T.compare(b, m(X[2]), m(ty), m(s)); T.pose(b, m(X[3]), m(ty), m(s));
   L.line(b, fr.tr, [m(X[0]), m(ty)], { stroke: K.crop, width: 0.5, dash: '1.6 1.2' });
   L.line(b, fr.br, [m(X[0]), m(ty + s)], { stroke: K.crop, width: 0.5, dash: '1.6 1.2' });
@@ -84,8 +82,6 @@ export default async function draw(F, L) {
   L.connect(F, 'frame.top', 'det.left', { ...A, stroke: K.det, via: [[m(11), m(by + 15.5)]], gap0: 0.8, gap1: 0.5, radius: 5 });
   L.connect(F, 'det.outCrop', 'crop.top', { ...A, stroke: K.det, gap1: 0.8 });
   L.connect(F, 'det.outCmp', 'cmp.topDet', { ...A, stroke: K.det, gap1: 0.8 });
-  t7(b, 58.4, 32.4, 'its box aims the crop on the', { color: K.det, anchor: 'end' }); t7(b, 58.4, 35.3, 'first frame and when IoU < 0.5', { color: K.det, anchor: 'end' });
-  t7(b, 122.4, 32.4, 'its rotation starts the first frame; later it is', { color: K.det, anchor: 'end' }); t7(b, 122.4, 35.3, 'refined too and the better fit is kept', { color: K.det, anchor: 'end' });
   // the loop
   const yl = by + 77.6;
   L.connect(F, 'pose.bottom', 'crop.bottom', { ...A, stroke: K.model, width: 1.3, kind: 'feedback', gap0: 0.8, gap1: 0.8, radius: 6,

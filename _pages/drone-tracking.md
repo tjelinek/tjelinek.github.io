@@ -84,9 +84,10 @@ ground-truth position is off by 0.2 to 0.7 m.
     corners of a 3D box around the drone, from which PnP (Perspective-n-Point) computes a rotation. It runs
     on the first frame and then every 30 frames. Independently, the IoU (intersection over union) of the
     model outline and the mask is checked on every frame, and the detector also runs on any frame that
-    follows one with an IoU below 0.5. Its box aims the crop on the first frame and below 0.5. Its rotation,
-    moved to the depth and image position where the model covers the mask, starts the first frame; later it
-    is refined alongside the tracked pose and the better fit is kept. The dashed start outline and the
+    follows one with an IoU below 0.5. The detector feeds the tracker in two ways (purple arrows). Its
+    box aims the crop on the first frame and whenever the IoU is below 0.5. Its rotation, moved to the depth
+    and image position where the model covers the mask, starts render and compare on the first frame; later
+    it is refined alongside the tracked pose and the better fit is kept. The dashed start outline and the
     spacing of the timeline are illustrative.</figcaption>
 </figure>
 
