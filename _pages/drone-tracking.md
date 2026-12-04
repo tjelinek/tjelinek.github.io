@@ -33,8 +33,7 @@ by the previous pose is segmented by a 98k-parameter U-Net distilled from SAM 3.
 Levenberg-Marquardt refinement with an analytic Jacobian aligns the model to the mask. A keypoint
 detector, YOLOv5-6D, re-seeds the tracker when the model's outline and the mask stop overlapping (IoU below 0.5). On five validation flights the tracker
 reaches **4.1° median rotation error, 84% of frames within 15°, at 20 fps on a laptop CPU**, against 8.4°
-for the detector alone, and keeps up in real time on the observing drone's onboard computer with 15
-to 18 ms latency.
+for the detector alone, and keeps up in real time on the observing drone's onboard computer with 18 ms median latency.
 
 
 ## 1. Problem
@@ -165,7 +164,11 @@ and the refinement runs longer from there. On the periodic frames this re-seeded
 pose only if its loss is lower by a margin. Seeding from YOLOv5-6D instead of searching a gravity-aligned grid of
 rotations lowered the mean of per-flight means from 25.7 to 9.6°, better on every flight.
 
-### 2.6 Optional: a motion filter for the tracked drone
+The live tracker on the onboard computer also lets the detector overrule it (a seed veto): when two
+detections in a row each put the drone more than 30° from the tracked rotation, the tracked pose is
+dropped and the refined pose of the latest seed is taken. The veto is part of the default live tracker.
+
+### 2.6 A motion filter for the tracked drone
 
 A quadrotor's attitude is constrained by its motion: by differential flatness its thrust axis is the
 direction of the specific force,
@@ -181,7 +184,23 @@ recursive Bayes posterior $$\pi$$ over three modes (visible, occluded, pose wron
 update: mask coverage $$c$$ (mask area over the visible predicted silhouette's) separates occluded
 from the rest through two Beta likelihoods, and the Mahalanobis distance of the pose residual
 separates a right pose from a wrong one. The bearing, measured from the mask, is trusted with weight $$\pi_V + \pi_W$$,
-the attitude only with $$\pi_V$$. Nothing is learned; the filter costs 2.2 ms a frame.
+the attitude only with $$\pi_V$$. Nothing is learned; on the onboard computer the filter costs about
+1.5 ms a frame. Together with the seed veto (Section 2.5) it is part of the default live tracker.
+
+Both were ablated live on the onboard computer (same metrics as in Section 3, two repeats, which agree
+within 0.1° on the median; every arm processed all camera frames):
+
+| Live on the onboard computer | Median° | Mean° | ≤15° | Latency, median / p95 |
+|---|---|---|---|---|
+| no veto, no filter | 10.2 | 12.4 | 76% | 16 / 35 ms |
+| + seed veto | **4.6** | 9.1 | 84% | 16 / 35 ms |
+| + motion filter | 5.2 | 8.0 | 86% | 18 / 36 ms |
+| + both (default) | 4.9 | **7.9** | **87%** | 18 / 36 ms |
+
+Without either, camp_fall_1 locks onto a wrong pose 44° off that fits the mask better than the true one
+(38.3° median on that flight). The seed veto frees it to 10.5° and gives the best median; the motion
+filter frees it to 5.4° and gives the best mean and share within 15°, but costs 1 to 3.5° of median on
+camp_fall_12, 16 and 24. With the filter on, the veto adds little.
 
 ## 3. Experiments
 
@@ -194,7 +213,7 @@ and of the share of frames within 15°. No method below is given the ground-trut
 | Ours, GPU: YOLO boxes, SAM 3.1 video masks, colour loss | A100 | 4.1 | **7.7** | **88%** | 47 ms tracker, about 6 fps with masks |
 | **Ours, CPU, end to end** | laptop i7-1355U | **4.1** | 8.2 | 84% | **50 ms in total (20 fps)** |
 | Ours, CPU, live replay in real time | laptop i7-1355U | 6.5 | 17.6 | 75% | 40 to 60 ms latency |
-| Ours, CPU, live on the onboard computer, with a seed veto (preliminary) | Intel NUC | 4.5 | 9.2 | 84% | 15 to 18 ms latency |
+| Ours, CPU, live on the onboard computer | Intel NUC | 4.9 | 7.9 | 87% | 18 ms median latency (p95 36 ms) |
 
 The CPU budget of the end-to-end tracker is 8 ms for the crop, 4 ms for the mask, 25 ms for the
 refinement and 14 ms of YOLOv5-6D on average; a YOLO call itself takes about 215 ms, so it runs only
