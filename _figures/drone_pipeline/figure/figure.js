@@ -28,7 +28,7 @@ export default async function draw(F, L) {
 
   // ---------------- b: online ----------------
   const by = 33.5, b = F.panel('b', { x: 0, y: by, w: 183, h: 81 });
-  t8(b, 6, 2.75, 'Online tracking, every frame, CPU', { weight: 'bold' });
+  t8(b, 6, 2.75, 'Online tracking', { weight: 'bold' });
   const ty = 37.6, s = 27, fx = 2, fw = 48, X = [55.5, 88, 120.5, 153];
 
   // detector lane
@@ -88,21 +88,4 @@ export default async function draw(F, L) {
     via: [[m(X[3] + s - 2.2), m(yl)], [m(X[0] + 2.2), m(yl)]] });
   const lt = L.text(F.root, m(104), m(yl) + 2.6, 'pose aims the next crop', { size: 8, anchor: 'middle', color: K.model, weight: 'bold', halo: true });
   const bb = lt.getBBox(); L.rect(F.root, bb.x - 3, m(yl) - 4, bb.width + 6, 8, { fill: '#ffffff' }); F.root.appendChild(lt);
-  // what the pose is: the tracked drone's rotation R and translation t in the observing drone's camera
-  {
-    const cx = m(141), cy = m(21.5), dx = m(168.5), dy = m(15.5);
-    L.line(b, [cx + 6, cy - 3.2], [cx + 34, cy - 19], { stroke: K.mid, width: 0.4, dash: '1.6 1.2' });
-    L.line(b, [cx + 6, cy + 2.2], [cx + 34, cy + 9], { stroke: K.mid, width: 0.4, dash: '1.6 1.2' });
-    L.rect(b, cx - 12, cy - 6.5, 14, 11.5, { fill: '#5b6570', stroke: K.ink, width: 0.5, r: 1.5 });
-    L.polygon(b, [[cx + 2, cy - 3.2], [cx + 7, cy - 5.6], [cx + 7, cy + 4.6], [cx + 2, cy + 2.2]], { fill: '#8d98a4', stroke: K.ink, width: 0.5 });
-    T.cut(b, 'model0.png', 512, dx - m(8.5), dy - m(7), m(17), m(14), { fill: 'none', stroke: 'none', pad: 0 });
-    L.arrow(b, [cx + 9, cy - 0.8], [dx - m(7.6), dy + m(1.2)], { stroke: K.model, width: 1.2, head: 4.6, headWidth: 2.2 });
-    L.text(b, (cx + dx) / 2 + m(1.5), (cy + dy) / 2 + 9.5, '**t**', { size: 8, color: K.model, anchor: 'middle' });
-    const r = m(9.6), a0 = -158 * Math.PI / 180, a1 = -62 * Math.PI / 180, q = (t) => [dx + r * Math.cos(t), dy + r * Math.sin(t)];
-    const p0 = q(a0), p1 = q(a1);
-    L.path(b, `M${p0[0]},${p0[1]} A${r},${r} 0 0 1 ${p1[0]},${p1[1]}`, { stroke: K.model, width: 1.2, fill: 'none' });
-    L.polygon(b, [q(a1 + 0.2), [dx + (r + 2.3) * Math.cos(a1 - 0.03), dy + (r + 2.3) * Math.sin(a1 - 0.03)], [dx + (r - 2.3) * Math.cos(a1 - 0.03), dy + (r - 2.3) * Math.sin(a1 - 0.03)]], { fill: K.model });
-    L.text(b, dx - m(9.4), dy - m(6.4), '**R**', { size: 8, color: K.model, anchor: 'middle' });
-    t7(b, 139.3, 27.4, 'camera', { anchor: 'middle' });
-  }
 }
